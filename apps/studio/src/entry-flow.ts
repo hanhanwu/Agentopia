@@ -82,6 +82,7 @@ export function mountEntryFlow(options: {
   let subject: SubjectType | null = null;
   let gaugeFrame = 0;
   let mode: TrustMode = 'static';
+  let canShowCombined = false;
   let activeDimension: TrustDimension | null = null;
   let reportData: TrustReport | null = null;
   let pending: AbortController | null = null;
@@ -102,6 +103,7 @@ export function mountEntryFlow(options: {
     chat.reset();
     pending?.abort(); pending = null; detailsPending?.abort(); detailsPending = null;
     cancelAnimationFrame(gaugeFrame); mode = 'static'; activeDimension = null;
+    canShowCombined = false;
     reportData = null; report.setAttribute('aria-busy', 'false');
     report.replaceChildren();
     report.dataset.state = 'empty';
@@ -116,8 +118,13 @@ export function mountEntryFlow(options: {
 
   function renderReport(data: TrustReport) {
     reportData = data;
-    if (!data.v23) { showStatus('The assessment service needs the V2.3 update.'); return; }
-    const selected = data.v23.modes[mode];
+    const { v23 } = data;
+    if (!v23) { showStatus('The assessment service needs the V2.3 update.'); return; }
+    canShowCombined = TRUST_DIMENSIONS.some(d => {
+      const { dynamic_status } = v23.modes.combined.dimensions[d];
+      return dynamic_status === 'partial' || dynamic_status === 'available';
+    });
+    const selected = v23.modes[mode];
     const view = selected.score_display;
     const point = (score: number | null, index: number) => {
       const angle = (-90 + index * 120) * Math.PI / 180;
@@ -148,9 +155,9 @@ export function mountEntryFlow(options: {
         <text x="250" y="286" text-anchor="middle" fill="#61c7ff" font-size="36" font-weight="600">${view.rating ?? ''}</text>
         <g fill="#8aa5b8" font-size="18" font-weight="600" text-anchor="middle"><text x="78" y="312">0</text><text x="422" y="312">${view.maximum}</text></g>
       </svg>
-      <div class="trust-score-pagination" role="tablist" aria-label="Score evidence">
+      ${canShowCombined ? `<div class="trust-score-pagination" role="tablist" aria-label="Score evidence">
         ${(['static', 'combined'] as const).map(m => `<button type="button" role="tab" data-mode="${m}" aria-label="${m === 'static' ? 'Static' : 'Static + Dynamic'} scores" aria-selected="${mode === m}" tabindex="${mode === m ? 0 : -1}"><span></span></button>`).join('')}
-      </div>
+      </div>` : ''}
       <svg class="trust-radar" viewBox="0 0 500 380" aria-label="Connection, Capability and Security scores" style="--score-color:${view.color}">
         <g fill="none" stroke="#29445b" stroke-width="1">${[35,70,105,140].map(r => `<circle cx="250" cy="226" r="${r}"/>`).join('')}
         ${TRUST_DIMENSIONS.map((_, i) => {const [x,y] = point(100, i); return `<path d="M250 226L${x} ${y}"/>`;}).join('')}</g>
@@ -274,7 +281,7 @@ export function mountEntryFlow(options: {
     chat.showDimension(element, DIMENSION_LABELS[activeDimension], mode === 'static' ? 'Static' : 'Static + Dynamic', reportData.v23.modes[mode].dimensions[activeDimension], !opener);
   }
   function selectMode(next: TrustMode, focus = false) {
-    if (!reportData || mode === next) return;
+    if (!reportData || !canShowCombined || mode === next) return;
     mode = next; chat.modeChanged(); renderReport(reportData);
     if (focus) report.querySelector<HTMLButtonElement>(`[data-mode="${mode}"]`)!.focus({preventScroll:true});
   }
@@ -297,7 +304,7 @@ export function mountEntryFlow(options: {
   });
   let drag: {x: number; y: number; id: number} | null = null;
   report.addEventListener('pointerdown', event => {
-    if (!(event.target as Element).closest('button, [role="button"]')) drag = {x:event.clientX, y:event.clientY, id:event.pointerId};
+    if (canShowCombined && !(event.target as Element).closest('button, [role="button"]')) drag = {x:event.clientX, y:event.clientY, id:event.pointerId};
   });
   report.addEventListener('pointerup', event => {
     if (drag?.id === event.pointerId) {
@@ -309,7 +316,7 @@ export function mountEntryFlow(options: {
   report.addEventListener('pointercancel', () => {drag = null;});
   let wheelAt = 0;
   report.addEventListener('wheel', event => {
-    if (Math.abs(event.deltaX) > Math.abs(event.deltaY) && Math.abs(event.deltaX) > 12) {
+    if (canShowCombined && Math.abs(event.deltaX) > Math.abs(event.deltaY) && Math.abs(event.deltaX) > 12) {
       event.preventDefault();
       if (performance.now() - wheelAt > 500) {selectMode(event.deltaX > 0 ? 'combined' : 'static'); wheelAt = performance.now();}
     }
