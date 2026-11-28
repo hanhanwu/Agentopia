@@ -76,27 +76,6 @@ export async function fetchTrustReport(endpoint: string, signal: AbortSignal, pr
   return parseTrustResponse(body);
 }
 
-/** Prepare dimension cards before exposing results, without repeating the assessment. */
-export async function fetchReadyTrustReport(endpoint: string, signal: AbortSignal, preparing: () => void): Promise<TrustReport> {
-  let report = await fetchTrustReport(endpoint, signal, true);
-  signal.throwIfAborted();
-  if (report.explanations_status !== 'pending') return report;
-  preparing();
-  const deadline = new AbortController();
-  const timer = setTimeout(() => deadline.abort(), 75000);
-  try {
-    await watchTrustExplanations(report, AbortSignal.any([signal, deadline.signal]), updated => { report = updated; });
-  } catch {
-    // A failed wording provider must not discard successfully calculated scores.
-    signal.throwIfAborted();
-    report.explanations_status = 'unavailable';
-    if (report.v23) for (const mode of Object.values(report.v23.modes)) for (const dimension of Object.values(mode.dimensions))
-      if (dimension.guidance_status === 'pending') dimension.guidance_status = 'unavailable';
-  } finally { clearTimeout(timer); }
-  signal.throwIfAborted();
-  return report;
-}
-
 function pause(signal:AbortSignal):Promise<void> {
   signal.throwIfAborted();
   return new Promise((resolve,reject)=>{

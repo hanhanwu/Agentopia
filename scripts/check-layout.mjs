@@ -182,18 +182,18 @@ try {
     for (const state of ['error', 'unavailable', 'static', 'guidance-pending', 'guidance-unavailable']) {
       assessment = state;
       await page.locator('.trust-submit').click();
-      if (state === 'guidance-pending') {
-        await page.getByRole('heading', {name:'Preparing reasons and tips…', exact:true}).waitFor();
-        assert.equal(await page.locator('.trust-score-gauge').count(), 0, 'Scores must wait for prepared dimension cards');
-        await check('preparing explanations', ['.trust-unavailable']);
-        assessment = 'success';
-      }
       await page.waitForFunction(() => document.querySelector('.trust-report')?.getAttribute('aria-busy') === 'false');
       assert.equal(await page.locator('.trust-report').getAttribute('data-state'), state === 'error' ? 'error' : 'ready', `Unexpected assessment state for ${state}`);
       await check(`assessment ${state}`);
       if (state.startsWith('guidance-')) {
         await page.locator('[data-dimension="connection"]').click();
-        assert.equal(await page.locator('.mochi-chat__preparing').count(), 0, 'Dimension clicks must not wait for explanations');
+        if (state === 'guidance-pending') {
+          await page.locator('.mochi-chat__preparing').waitFor();
+          assert(await page.locator('.trust-score-gauge').isVisible(), 'Scores must remain visible while explanations are pending');
+          assessment = 'success';
+          await page.locator('.mochi-chat__preparing').waitFor({state:'hidden'});
+          assert(await page.locator('.mochi-chat__dimension').isVisible(), 'The open dimension must refresh when explanations finish');
+        }
         await check(state, ['.mochi-chat__dimension', '.mochi-chat__composer']);
         await page.locator('.mochi-chat__close').click();
       }
