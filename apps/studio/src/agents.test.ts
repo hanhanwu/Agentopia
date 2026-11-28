@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agents, isAgentId } from './agents.ts';
+import { agents } from './agents.ts';
 
 describe('studio agent fixtures', () => {
   it('contains exactly the two approved visible agents', () => {
@@ -13,11 +13,5 @@ describe('studio agent fixtures', () => {
         .filter((agent) => agent.id !== 'personal-assistant')
         .every((agent) => agent.accent !== 'user-white'),
     ).toBe(true);
-  });
-
-  it('recognizes only known stable agent ids', () => {
-    expect(isAgentId('personal-assistant')).toBe(true);
-    expect(isAgentId('bookings-service')).toBe(true);
-    expect(isAgentId('unknown-agent')).toBe(false);
   });
 });

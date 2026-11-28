@@ -11,3 +11,5 @@
 **/.env*
 UI_elements_design/draft/**
 apps/studio/src/data/*trust*.json
+**/*.test.ts
+**/*.fixture.ts

@@ -5,8 +5,8 @@ function json(status, body) {
   return Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 }
 
-async function wakeStudio(origin) {
-  const deadline = AbortSignal.timeout(12_000);
+async function wakeStudio(origin, signal) {
+  const deadline = AbortSignal.any([signal, AbortSignal.timeout(12_000)]);
   while (!deadline.aborted) {
     const ready = await fetch(new URL('/healthz', origin).href, { signal: deadline, redirect: 'manual' })
       .then(async response => { await response.body?.cancel(); return response.ok; }, () => false);
@@ -74,17 +74,22 @@ export default {
       if (!success) return json(429, { error: 'Too many requests. Try again shortly.' });
     }
     if (!env.AGENTOPIA_EDGE_TOKEN || !env.AGENTOPIA_STUDIO_ORIGIN) return json(503, { error: 'Studio API is unavailable.' });
-    const target = new URL(env.AGENTOPIA_STUDIO_ORIGIN);
-    target.pathname = url.pathname;
     const headers = new Headers({ Authorization: `Bearer ${env.AGENTOPIA_EDGE_TOKEN}` });
     const contentType = request.headers.get('content-type');
     if (contentType) headers.set('Content-Type', contentType);
     try {
+      let target;
+      try {
+        target = new URL(env.AGENTOPIA_STUDIO_ORIGIN);
+        if (target.protocol !== 'https:' || target.username || target.password || target.pathname !== '/' || target.search || target.hash) throw new Error();
+      } catch { return json(503, { error: 'Studio API is unavailable.' }); }
+      target.pathname = url.pathname;
+      const signal = AbortSignal.any([request.signal, AbortSignal.timeout(125_000)]);
       // Wake the API before new work so a cold start cannot replay an export or assessment.
-      if (request.method === 'POST' && (url.pathname === trust || url.pathname === '/api/portable') && !await wakeStudio(target)) {
+      if (request.method === 'POST' && (url.pathname === trust || url.pathname === '/api/portable') && !await wakeStudio(target, signal)) {
         return json(503, { error: 'Studio is starting. Try again shortly.' });
       }
-      const upstream = await fetch(target.href, { method: request.method, body: request.body, headers, redirect: 'manual' });
+      const upstream = await fetch(target.href, { method: request.method, body: request.body, headers, signal, redirect: 'manual' });
       if (upstream.status >= 300 && upstream.status < 400) {
         await upstream.body?.cancel();
         return json(502, { error: 'Studio API returned an unexpected redirect.' });

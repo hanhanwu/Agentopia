@@ -207,7 +207,16 @@ export function mountPortableVisualization(getEvents: () => ActivityEvent[], onR
     } catch { saveStatus.textContent = 'Select and copy the code below.'; }
   }));
   element('[data-portable-back]').addEventListener('click', () => { root.hidden = true; stop(); live.stop(); onReturn(); });
-  window.addEventListener('pagehide', () => { stop(); live.dispose(); if (objectUrl) URL.revokeObjectURL(objectUrl); });
+  // A page can return from the browser's back/forward cache with this same DOM.
+  // Keep its renderer and saved preview usable, while stopping background work.
+  window.addEventListener('pagehide', event => {
+    stop();
+    if (event.persisted) live.stop();
+    else { live.dispose(); if (objectUrl) URL.revokeObjectURL(objectUrl); }
+  });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted && !root.hidden && selected.size && !blob) showLivePreview();
+  });
   return {
     show() {
       root.hidden = false;

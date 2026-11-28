@@ -1,11 +1,13 @@
 import { randomUUID } from 'node:crypto';
+import { createRequire } from 'node:module';
 import { LocalAPIError, readJSON, requireLocalRequest, sendJSON as send } from './local-api.ts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { Browser } from 'playwright';
 import { launchCaptureBrowser } from './capture-browser.ts';
-import gifenc from 'gifenc';
-const { GIFEncoder, quantize, applyPalette } = gifenc;
+// gifenc's ESM default is the encoder function; its CommonJS default is a
+// namespace. Resolve CommonJS explicitly so Vite and native Node agree.
+const { GIFEncoder, quantize, applyPalette } = createRequire(import.meta.url)('gifenc') as typeof import('gifenc');
 import { PNG } from 'pngjs';
 import type { Plugin, ViteDevServer, PreviewServer } from 'vite';
 import type { ActivityEvent } from '../src/activity.ts';

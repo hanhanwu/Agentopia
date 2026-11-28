@@ -34,6 +34,3 @@ export const agents: Record<AgentId, Agent> = {
     accent: 'orange',
   },
 };
-
-export const isAgentId = (value: string | undefined): value is AgentId =>
-  value === 'personal-assistant' || value === 'bookings-service';
