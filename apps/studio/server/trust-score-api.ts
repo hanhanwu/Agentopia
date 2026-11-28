@@ -8,7 +8,8 @@ import { LocalAPIError, readJSON, requireLocalRequest, sendJSON } from './local-
 import { TRUST_API, TRUST_RESPONSE_SCHEMA } from '../src/trust-contract.ts';
 export type TrustServiceConfig = { url: string; token?: string };
 
-export function createTrustScoreHandler(config: TrustServiceConfig, fetcher: typeof fetch = fetch) {
+export function createTrustScoreHandler(config: TrustServiceConfig, fetcher: typeof fetch = fetch,
+  authorize = requireLocalRequest) {
   const jobs = new Set<AbortController>();
   return {
     close() { for (const job of jobs) job.abort(); },
@@ -17,7 +18,7 @@ export function createTrustScoreHandler(config: TrustServiceConfig, fetcher: typ
       let deadline: ReturnType<typeof setTimeout> | undefined;
       const cancel = () => controller?.abort();
       try {
-        requireLocalRequest(req);
+        authorize(req);
         if (req.method !== 'POST') throw new LocalAPIError(405, 'Use POST.');
         const body = await readJSON(req, 8192);
         if (!body || typeof body !== 'object') throw new LocalAPIError(400, 'Invalid request.');
@@ -53,8 +54,9 @@ export function createTrustScoreHandler(config: TrustServiceConfig, fetcher: typ
           body: JSON.stringify(request) });
         if (!upstream.ok) {
           await upstream.body?.cancel();
-          throw new LocalAPIError([400,404,410,422,429,503,504].includes(upstream.status) ? upstream.status : 502,
-            pdf ? 'The PDF could not be exported. Reassess and try again.' : chat ? 'Mochi could not reply. Try again.' : 'The assessment could not be completed. Try again.');
+          throw new LocalAPIError([400,403,404,410,422,429,503,504].includes(upstream.status) ? upstream.status : 502,
+            pdf ? 'The PDF could not be exported. Reassess and try again.' : chat ? 'Mochi could not reply. Try again.' :
+              upstream.status === 403 ? 'This MCP endpoint is unavailable for hosted assessment.' : 'The assessment could not be completed. Try again.');
         }
         // Bound responses and never pass through upstream headers or diagnostic messages.
         const chunks: Uint8Array[] = []; let size = 0;

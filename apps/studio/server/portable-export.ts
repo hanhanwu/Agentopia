@@ -56,7 +56,8 @@ async function renderGif(job: Job, origin: string, scenes: PortableSceneId[], ev
     for (const { id, duration } of selectedScenes) {
       assertActive();
       // Fresh context isolates clocks, SMIL timelines, timers and session restoration.
-      const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 0.7, reducedMotion: 'no-preference' });
+      const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 0.7,
+        reducedMotion: 'no-preference', serviceWorkers: 'block' });
       const page = await context.newPage();
       // Capture uses bundled snapshot evidence only; never fetch live external services.
       await page.route('**/*', (route) => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
@@ -122,40 +123,25 @@ async function renderGif(job: Job, origin: string, scenes: PortableSceneId[], ev
   }
 }
 
-export function portableExportPlugin(): Plugin {
+export function createPortableExportHandler(authorize = requireLocalRequest, maxJobs = 8) {
   const jobs = new Map<string, Job>();
   let queue: Promise<void> = Promise.resolve();
-  const install = (server: ViteDevServer | PreviewServer) => {
-    const cleanup = setInterval(() => {
-      for (const [id, job] of jobs) if (Date.now() - job.created > 10 * 60 * 1000) {
-        job.abort.abort(); jobs.delete(id);
-      }
-    }, 30000);
-    cleanup.unref();
-    server.httpServer?.once('close', () => {
-      clearInterval(cleanup);
-      for (const job of jobs.values()) job.abort.abort();
-      jobs.clear();
-    });
-    server.middlewares.use((req, res, next) => {
-      if (!req.url?.startsWith('/api/portable')) { next(); return; }
-      const address = server.httpServer?.address() as AddressInfo | null;
-      if (!address) { res.writeHead(503).end(); return; }
-      const origin = `http://127.0.0.1:${address.port}`;
-      void handle(req, res, origin).catch(error => {
-        if (!res.headersSent) send(res, error instanceof LocalAPIError ? error.status : 500, { error: error instanceof LocalAPIError ? error.message : 'GIF export request failed.' });
-      });
-    });
-  };
+  const cleanup = setInterval(() => {
+    for (const [id, job] of jobs) if (Date.now() - job.created > 10 * 60 * 1000) {
+      job.abort.abort(); jobs.delete(id);
+    }
+  }, 30000);
+  cleanup.unref();
   const handle = async (req: IncomingMessage, res: ServerResponse, origin: string) => {
-    requireLocalRequest(req);
+    authorize(req);
     const path = req.url!.split('?')[0];
     if (path === '/api/portable' && req.method === 'POST') {
-      if (jobs.size >= 8) { send(res, 429, { error: 'Export queue is full. Retry shortly.' }); return; }
+      if (jobs.size >= maxJobs) { send(res, 429, { error: 'Export queue is full. Retry shortly.' }); return; }
       const body = await readJSON(req, MAX_BODY);
       let input: ReturnType<typeof validateExport>;
       try { input = validateExport(body); }
       catch (error) { send(res, 400, { error: error instanceof Error ? error.message : 'Invalid export request.' }); return; }
+      if (jobs.size >= maxJobs) { send(res, 429, { error: 'Export queue is full. Retry shortly.' }); return; }
       const job: Job = { id: randomUUID(), state: 'queued', progress: 0, created: Date.now(), abort: new AbortController() };
       jobs.set(job.id, job);
       queue = queue.then(() => renderGif(job, origin, input.scenes, input.events));
@@ -174,6 +160,33 @@ export function portableExportPlugin(): Plugin {
       res.writeHead(200, { 'Content-Type': 'image/gif', 'Content-Length': job.bytes.length, 'Content-Disposition': 'attachment; filename="agentopia.gif"', 'Cache-Control': 'no-store' });
       res.end(job.bytes);
     } else send(res, 200, { id: job.id, state: job.state, progress: job.progress, error: job.error });
+  };
+  return {
+    close() {
+      clearInterval(cleanup);
+      for (const job of jobs.values()) job.abort.abort();
+      jobs.clear();
+    },
+    async handle(req: IncomingMessage, res: ServerResponse, origin: string) {
+      try { await handle(req, res, origin); }
+      catch (error) {
+        if (!res.headersSent) send(res, error instanceof LocalAPIError ? error.status : 500,
+          { error: error instanceof LocalAPIError ? error.message : 'GIF export request failed.' });
+      }
+    },
+  };
+}
+
+export function portableExportPlugin(): Plugin {
+  const install = (server: ViteDevServer | PreviewServer) => {
+    const renderer = createPortableExportHandler();
+    server.httpServer?.once('close', () => renderer.close());
+    server.middlewares.use((req, res, next) => {
+      if (!req.url?.startsWith('/api/portable')) { next(); return; }
+      const address = server.httpServer?.address() as AddressInfo | null;
+      if (!address) { res.writeHead(503).end(); return; }
+      void renderer.handle(req, res, `http://127.0.0.1:${address.port}`);
+    });
   };
   return { name: 'agentopia-portable-export', configureServer: install, configurePreviewServer: install };
 }

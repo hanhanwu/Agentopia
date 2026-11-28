@@ -5,7 +5,7 @@ export type TrustMode = 'static' | 'combined';
 export const DIMENSION_LABELS: Record<TrustDimension, string> = {connection: 'Connection', interaction: 'Capability', security: 'Security'};
 export type ScoreDisplay = {ratio: number; score: number | null; maximum: number; rating: string | null; color: string};
 export type DimensionDisplay = {tip_estimated_gains?: (number | null)[]; tips_gain?: number | null; assessment_notes?: string[]; guidance_status?: 'available' | 'unavailable' | 'pending'; score_display: ScoreDisplay; positive_reasons: string[]; negative_reasons: string[]; tips: string[]; dynamic_status: string; blocked: boolean};
-export type V23Display = {version: '2.3'; modes: Record<TrustMode, {score_display: ScoreDisplay; dimensions: Record<TrustDimension, DimensionDisplay>}>};
+export type V23Display = {version: '2.3'; saved_static_date?: string; modes: Record<TrustMode, {score_display: ScoreDisplay; dimensions: Record<TrustDimension, DimensionDisplay>}>};
 const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const invalid = (): never => {throw new Error('The assessment service returned an invalid V2.3 display.');};
 function display(v: unknown): ScoreDisplay {
@@ -21,6 +21,8 @@ function strings(v: unknown): string[] {
 }
 export function parseV23Display(value: unknown): V23Display {
   if (!record(value) || value.version !== '2.3' || !record(value.modes)) return invalid();
+  const savedDate = value.saved_static_date;
+  if (savedDate !== undefined && (typeof savedDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/u.test(savedDate))) return invalid();
   const modes = {} as V23Display['modes'];
   for (const mode of ['static', 'combined'] as const) {
     const v = value.modes[mode];
@@ -49,5 +51,5 @@ export function parseV23Display(value: unknown): V23Display {
     }
     modes[mode] = {score_display: overall, dimensions};
   }
-  return {version: '2.3', modes};
+  return {version: '2.3', ...(savedDate ? {saved_static_date: savedDate} : {}), modes};
 }

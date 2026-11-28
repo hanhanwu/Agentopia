@@ -1,0 +1,13 @@
+**
+!package*.json
+!index.html
+!tsconfig.json
+!vite.config.ts
+!scripts/check-public-boundary.mjs
+!apps/studio/src/**
+!apps/studio/server/*.ts
+!UI_elements_design/**
+**/.DS_Store
+**/.env*
+UI_elements_design/draft/**
+apps/studio/src/data/*trust*.json
