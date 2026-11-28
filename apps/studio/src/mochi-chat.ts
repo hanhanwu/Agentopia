@@ -16,15 +16,18 @@ export function renderDimensionCard(title: string, mode: string, value: Dimensio
   const reasons = (value.guidance_status==='pending' ? '<p class="mochi-chat__preparing" role="status">Preparing reasons and tips…</p>' : '')
     + list(value.positive_reasons, 'mochi-chat__reasons mochi-chat__reasons--positive', 'What helped the score')
     + list(value.negative_reasons, 'mochi-chat__reasons mochi-chat__reasons--negative', 'What lowered the score')
-    + list(value.assessment_notes ?? [], 'mochi-chat__reasons mochi-chat__reasons--negative', 'Assessment availability')
-    + (value.guidance_status === 'unavailable'
-      ? list(['Explanations could not be generated. Run a new assessment to retry.'], 'mochi-chat__reasons mochi-chat__reasons--negative', 'Explanation availability') : '');
+    + list(value.assessment_notes ?? [], 'mochi-chat__reasons mochi-chat__reasons--neutral', 'Assessment availability');
+  const availability = !reasons && !value.tips.length
+    ? `<p class="mochi-chat__availability">${value.score_display.score === null
+      ? 'More evidence is needed to assess this dimension.'
+      : 'This score is based on the available checks. More details will appear when available.'}</p>` : '';
   const gainBadge = value.tips_gain != null
     ? `<span class="trust-tips__gain" aria-label="Estimated overall score increase">+${Number(value.tips_gain.toFixed(1))} pts</span>` : '';
   const tips = value.tips.length ? `<h4 class="mochi-chat__tips-heading">Improvement tips${gainBadge}</h4>`
     + `<ul class="mochi-chat__suggestions" aria-label="Improvement tips">${value.tips.map(text => `<li>${escapeMarkup(text)}</li>`).join('')}</ul>` : '';
   return `<h3>${escapeMarkup(title)} · ${escapeMarkup(mode)}</h3>`
     + (reasons ? `<h4>Reasons</h4>${reasons}` : '')
+    + availability
     + tips;
 }
 
@@ -85,7 +88,7 @@ export function mountMochiChat(options: { layout: HTMLElement; panel: HTMLElemen
       status.hidden = true;
     } catch (error) {
       if (pending === controller) {
-        status.textContent = error instanceof Error && !controller.signal.aborted ? error.message : 'Mochi could not reply. Try again.';
+        status.textContent = 'Mochi is taking a break. You can still explore the available scores and tips.';
         status.hidden = false;
       }
     } finally { clearTimeout(deadline); if (pending === controller) {pending = null; update();} }

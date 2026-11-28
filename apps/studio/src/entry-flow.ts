@@ -119,13 +119,23 @@ export function mountEntryFlow(options: {
   function renderReport(data: TrustReport) {
     reportData = data;
     const { v23 } = data;
-    if (!v23) { showStatus('The assessment service needs the V2.3 update.'); return; }
+    if (!v23) { showStatus('A score is not available yet. Try checking this endpoint again later.', 'ready'); return; }
     canShowCombined = TRUST_DIMENSIONS.some(d => {
       const { dynamic_status } = v23.modes.combined.dimensions[d];
       return dynamic_status === 'partial' || dynamic_status === 'available';
     });
     const selected = v23.modes[mode];
     const view = selected.score_display;
+    if (view.score === null && TRUST_DIMENSIONS.every(d => selected.dimensions[d].score_display.score === null)) {
+      showStatus('More evidence is needed to show a trust score for this endpoint. Try again later or check another endpoint.', 'ready');
+      return;
+    }
+    const evidenceNote = v23.saved_static_date
+      ? `Based on saved checks from ${v23.saved_static_date}.`
+      : mode === 'combined' && TRUST_DIMENSIONS.some(d => selected.dimensions[d].dynamic_status !== 'available')
+        ? 'Based on available checks. Some dynamic checks are not yet available.'
+        : TRUST_DIMENSIONS.some(d => selected.dimensions[d].score_display.score === null)
+          ? 'Based on available checks. Unassessed dimensions are shown as —.' : '';
     const point = (score: number | null, index: number) => {
       const angle = (-90 + index * 120) * Math.PI / 180;
       const radius = (score ?? 0) / 100 * 140;
@@ -172,6 +182,7 @@ export function mountEntryFlow(options: {
           </g>`;
         }).join('')}
       </svg>
+      ${evidenceNote ? `<p class="trust-evidence-note">${escapeHTML(evidenceNote)}</p>` : ''}
       </div>
       <button class="trust-mochi-launcher" type="button" data-ask-mochi aria-label="Ask Mochi" aria-expanded="false" aria-controls="trust-mochi-chat"><svg class="mochi-logo" viewBox="0 0 276 270" aria-hidden="true">${mochiArtwork()}</svg></button>`;
     if (activeDimension) refreshDimension();
@@ -263,12 +274,9 @@ export function mountEntryFlow(options: {
     try {
       const data = await fetchTrustReport(result.endpoint, controller.signal, true);
       if (pending === controller) { renderReport(data); loadExplanations(data); }
-    } catch (error) {
+    } catch {
       if (pending === controller) {
-        const message = controller.signal.aborted ? 'The assessment timed out. Try again.'
-          : error instanceof TypeError ? 'The scoring API could not be reached.'
-          : error instanceof Error ? error.message : 'The assessment could not be completed.';
-        showStatus(message);
+        showStatus('A score is not available right now. Try again shortly or check another endpoint.', 'ready');
       }
     } finally {
       window.clearTimeout(deadline);

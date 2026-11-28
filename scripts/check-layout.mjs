@@ -66,6 +66,11 @@ try {
         for (const mode of Object.values(data.report.v23.modes)) for (const dimension of Object.values(mode.dimensions)) dimension.guidance_status = status;
       }
       if (assessment === 'static') for (const dimension of Object.values(data.report.v23.modes.combined.dimensions)) dimension.dynamic_status = 'unavailable';
+      if (assessment === 'partial-dynamic') {
+        const dimensions = data.report.v23.modes.combined.dimensions;
+        dimensions.connection.dynamic_status = 'partial';
+        dimensions.interaction.dynamic_status = dimensions.security.dynamic_status = 'unavailable';
+      }
       if (assessment === 'unavailable') {
         data.report.status = 'unavailable';
         const displays = [data.report.presentation.score_display];
@@ -179,11 +184,22 @@ try {
     await check('Mochi conversation history', ['.mochi-chat__header', '.mochi-chat__composer']);
     assert(await page.locator('.mochi-chat__messages').evaluate(element => element.scrollHeight > element.clientHeight), 'Conversation history must remain scrollable');
     await page.locator('.mochi-chat__close').click();
-    for (const state of ['error', 'unavailable', 'static', 'guidance-pending', 'guidance-unavailable']) {
+    for (const state of ['error', 'unavailable', 'static', 'partial-dynamic', 'guidance-pending', 'guidance-unavailable']) {
       assessment = state;
       await page.locator('.trust-submit').click();
       await page.waitForFunction(() => document.querySelector('.trust-report')?.getAttribute('aria-busy') === 'false');
-      assert.equal(await page.locator('.trust-report').getAttribute('data-state'), state === 'error' ? 'error' : 'ready', `Unexpected assessment state for ${state}`);
+      assert.equal(await page.locator('.trust-report').getAttribute('data-state'), 'ready', `Unexpected assessment state for ${state}`);
+      if (state === 'error' || state === 'unavailable') {
+        assert(await page.locator('.trust-unavailable').isVisible(), 'An empty assessment needs a helpful next step');
+        assert.equal(await page.locator('.trust-score-gauge').count(), 0, 'Do not show an empty score gauge');
+        assert(!(await page.locator('.trust-report').innerText()).includes('assessment service'), 'Do not surface service diagnostics');
+      }
+      if (state === 'static') assert.equal(await page.locator('[data-mode]').count(), 0, 'Hide the combined switch without dynamic evidence');
+      if (state === 'partial-dynamic') {
+        await page.locator('[data-mode="combined"]').click();
+        assert((await page.locator('.trust-evidence-note').innerText()).includes('Some dynamic checks are not yet available'));
+        await check('partial dynamic score', ['.trust-evidence-note', '.trust-score-gauge', '.trust-radar']);
+      }
       await check(`assessment ${state}`);
       if (state.startsWith('guidance-')) {
         await page.locator('[data-dimension="connection"]').click();

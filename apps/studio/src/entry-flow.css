@@ -115,6 +115,9 @@
 .mochi-chat__dimension .mochi-chat__reasons { list-style: none; padding-left: 0; }
 .mochi-chat__reasons li { border-left: 2px solid #45ff8a; padding-left: 12px; }
 .mochi-chat__reasons--negative li { border-left-color: #ff657a; }
+.mochi-chat__reasons--neutral li { border-left-color: #7d9cae; color: #a7cadf; }
+.mochi-chat__availability { color: #a7cadf; font-size: 14px; line-height: 1.5; }
+.trust-evidence-note { margin: 8px 16px 0; color: #a7cadf; text-align: center; font: 400 14px/1.5 system-ui, sans-serif; }
 .mochi-chat__reasons + .mochi-chat__reasons { margin-top: 12px; }
 @keyframes trustMochiFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 @media (prefers-reduced-motion: reduce) { .trust-mochi-launcher .mochi-logo { animation: none; } }
