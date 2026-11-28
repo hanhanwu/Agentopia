@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { parseTrustResponse, fetchTrustReport, watchTrustExplanations, resolveTrustInput } from './trust-score.ts';
+import { parseTrustResponse, fetchTrustReport, fetchReadyTrustReport, watchTrustExplanations, resolveTrustInput } from './trust-score.ts';
 
 import { displayResponse } from './trust-display.fixture.ts';
 afterEach(()=>{vi.unstubAllGlobals();vi.useRealTimers();});
@@ -107,5 +107,63 @@ describe('progressive assessment updates',()=>{
     vi.stubGlobal('fetch',vi.fn().mockResolvedValue(new Response(JSON.stringify({...changed,report:{...changed.report,explanations_status:'complete'}}))));
     const watching=watchTrustExplanations(initial,new AbortController().signal,()=>{});
     const rejected=expect(watching).rejects.toThrow('retained assessment changed');await vi.advanceTimersByTimeAsync(1000);await rejected;
+  });
+});
+
+describe('prepared assessment results', () => {
+  function response(status: 'pending' | 'complete' | 'unavailable') {
+    const data = displayResponse();
+    const score = {...data.report.presentation.score_display, rating:'Good'};
+    const mode = () => ({score_display:score, dimensions:Object.fromEntries(['connection','interaction','security'].map(d => [d, {
+      score_display:score, positive_reasons:status === 'complete' ? ['The server responded.'] : [], negative_reasons:[],
+      tips:[], dynamic_status:'partial', blocked:false, guidance_status:status === 'complete' ? 'available' : status,
+    }]))});
+    return {...data, report:{...data.report, explanations_status:status, v23:{version:'2.3', modes:{static:mode(), combined:mode()}}}};
+  }
+  it('holds results until cards are ready, then returns the original scores and prepared prose', async () => {
+    vi.useFakeTimers();
+    const fetcher=vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify(response('pending'))))
+      .mockResolvedValueOnce(new Response(JSON.stringify(response('pending'))))
+      .mockResolvedValueOnce(new Response(JSON.stringify(response('complete'))));
+    vi.stubGlobal('fetch',fetcher);
+    const preparing=vi.fn(), ready=vi.fn();
+    const result=fetchReadyTrustReport('https://example.com/mcp',new AbortController().signal,preparing).then(data=>{ready(data);return data;});
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(preparing).toHaveBeenCalledTimes(1);expect(ready).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1000);
+    const report=await result;
+    expect(report.v23!.modes.static.dimensions.connection.positive_reasons).toEqual(['The server responded.']);
+    expect(report.presentation.score_display).toEqual(response('pending').report.presentation.score_display);
+    expect(fetcher.mock.calls.filter(([, init])=>JSON.parse(init.body).identifier)).toHaveLength(1);
+  });
+  it('returns already prepared results without polling', async () => {
+    const fetcher=vi.fn().mockResolvedValue(new Response(JSON.stringify(response('complete'))));vi.stubGlobal('fetch',fetcher);
+    const preparing=vi.fn();
+    expect((await fetchReadyTrustReport('https://example.com/mcp',new AbortController().signal,preparing)).explanations_status).toBe('complete');
+    expect(preparing).not.toHaveBeenCalled();expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+  it.each(['provider failure','poll failure','timeout'])('preserves scores and finishes without pending cards on %s', async failure => {
+    vi.useFakeTimers();
+    const fetcher=vi.fn().mockResolvedValueOnce(new Response(JSON.stringify(response('pending'))));
+    if (failure === 'provider failure') fetcher.mockResolvedValue(new Response(JSON.stringify(response('unavailable'))));
+    else if (failure === 'poll failure') fetcher.mockResolvedValue(new Response('{}',{status:503}));
+    else fetcher.mockImplementation((_url, init) => new Promise((_resolve, reject) => {
+      init.signal.addEventListener('abort',()=>reject(init.signal.reason),{once:true});
+    }));
+    vi.stubGlobal('fetch',fetcher);
+    const result=fetchReadyTrustReport('https://example.com/mcp',new AbortController().signal,()=>{});
+    await vi.advanceTimersByTimeAsync(failure === 'timeout' ? 75001 : 1000);
+    const report=await result;
+    expect(report.explanations_status).toBe('unavailable');
+    expect(report.presentation.score_display).toEqual(response('pending').report.presentation.score_display);
+    expect(Object.values(report.v23!.modes).every(m=>Object.values(m.dimensions).every(d=>d.guidance_status!=='pending'))).toBe(true);
+  });
+  it('cancels the preparation when the user changes the endpoint', async () => {
+    vi.useFakeTimers();vi.stubGlobal('fetch',vi.fn().mockResolvedValue(new Response(JSON.stringify(response('pending')))));
+    const controller=new AbortController();
+    const result=fetchReadyTrustReport('https://example.com/mcp',controller.signal,()=>{});
+    const rejected=expect(result).rejects.toThrow('Changed endpoint');
+    await vi.advanceTimersByTimeAsync(0);controller.abort(new Error('Changed endpoint'));await rejected;
   });
 });
