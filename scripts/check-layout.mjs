@@ -71,6 +71,14 @@ try {
         dimensions.connection.dynamic_status = 'partial';
         dimensions.interaction.dynamic_status = dimensions.security.dynamic_status = 'unavailable';
       }
+      if (assessment === 'limited') for (const mode of Object.values(data.report.v23.modes)) {
+        for (const dimension of Object.values(mode.dimensions)) dimension.dynamic_status = 'unavailable';
+        for (const name of ['connection', 'interaction']) Object.assign(mode.dimensions[name], {
+          score_display: {...display, score: null, ratio: 0, rating: null},
+          positive_reasons: [], negative_reasons: [], tips: [], tip_estimated_gains: [], tips_gain: null,
+          assessment_notes: ['The server requested sign-in, so protected features could not be checked.'],
+        });
+      }
       if (assessment === 'unavailable') {
         data.report.status = 'unavailable';
         const displays = [data.report.presentation.score_display];
@@ -184,7 +192,7 @@ try {
     await check('Mochi conversation history', ['.mochi-chat__header', '.mochi-chat__composer']);
     assert(await page.locator('.mochi-chat__messages').evaluate(element => element.scrollHeight > element.clientHeight), 'Conversation history must remain scrollable');
     await page.locator('.mochi-chat__close').click();
-    for (const state of ['error', 'unavailable', 'static', 'partial-dynamic', 'guidance-pending', 'guidance-unavailable']) {
+    for (const state of ['error', 'unavailable', 'static', 'limited', 'partial-dynamic', 'guidance-pending', 'guidance-unavailable']) {
       assessment = state;
       await page.locator('.trust-submit').click();
       await page.waitForFunction(() => document.querySelector('.trust-report')?.getAttribute('aria-busy') === 'false');
@@ -195,10 +203,16 @@ try {
         assert(!(await page.locator('.trust-report').innerText()).includes('assessment service'), 'Do not surface service diagnostics');
       }
       if (state === 'static') assert.equal(await page.locator('[data-mode]').count(), 0, 'Hide the combined switch without dynamic evidence');
+      if (state === 'limited') {
+        assert.equal(await page.locator('.trust-score-gauge').count(), 0, 'Show dimension data without an overall gauge when only one dimension is assessed');
+        assert(!(await page.locator('.trust-report').innerText()).includes('Limited checks'));
+        assert.equal(await page.locator('.trust-radar__value').allTextContents().then(values => values.join(',')), '—,—,60.0');
+        await check('limited static evidence', ['.trust-radar']);
+      }
       if (state === 'partial-dynamic') {
         await page.locator('[data-mode="combined"]').click();
-        assert((await page.locator('.trust-evidence-note').innerText()).includes('Some dynamic checks are not yet available'));
-        await check('partial dynamic score', ['.trust-evidence-note', '.trust-score-gauge', '.trust-radar']);
+        assert.equal(await page.locator('.trust-evidence-note').count(), 0);
+        await check('partial dynamic score', ['.trust-score-gauge', '.trust-radar']);
       }
       await check(`assessment ${state}`);
       if (state.startsWith('guidance-')) {

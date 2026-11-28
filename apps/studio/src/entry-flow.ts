@@ -130,12 +130,7 @@ export function mountEntryFlow(options: {
       showStatus('More evidence is needed to show a trust score for this endpoint. Try again later or check another endpoint.', 'ready');
       return;
     }
-    const evidenceNote = v23.saved_static_date
-      ? `Based on saved checks from ${v23.saved_static_date}.`
-      : mode === 'combined' && TRUST_DIMENSIONS.some(d => selected.dimensions[d].dynamic_status !== 'available')
-        ? 'Based on available checks. Some dynamic checks are not yet available.'
-        : TRUST_DIMENSIONS.some(d => selected.dimensions[d].score_display.score === null)
-          ? 'Based on available checks. Unassessed dimensions are shown as —.' : '';
+    const showOverall = view.score !== null && TRUST_DIMENSIONS.filter(d => selected.dimensions[d].score_display.score !== null).length >= 2;
     const point = (score: number | null, index: number) => {
       const angle = (-90 + index * 120) * Math.PI / 180;
       const radius = (score ?? 0) / 100 * 140;
@@ -147,7 +142,7 @@ export function mountEntryFlow(options: {
     report.innerHTML = `
       <div class="trust-score-mode" role="status">Static${mode === 'combined' ? ' + <span>Dynamic</span>' : ''}</div>
       <div class="trust-report__body">
-      <svg class="trust-score-gauge" viewBox="0 0 500 314" role="img" aria-label="${escapeHTML(`Score ${view.score ?? 'unavailable'} of ${view.maximum}. ${view.rating ?? ''}`)}">
+      ${showOverall ? `<svg class="trust-score-gauge" viewBox="0 0 500 314" role="img" aria-label="${escapeHTML(`Score ${view.score} of ${view.maximum}. ${view.rating ?? ''}`)}">
         <defs><path id="score-arc" d="M78 272 A172 172 0 0 1 422 272" pathLength="100"/></defs>
         <path d="M64 272 A186 186 0 0 1 436 272 A14 14 0 0 1 408 272 A158 158 0 0 0 92 272 A14 14 0 0 1 64 272 Z" fill="none" stroke="#7d9cae" stroke-opacity=".55" stroke-width="1.5"/>
         <g fill="none" stroke-linecap="round" class="trust-liquid" visibility="hidden">
@@ -164,7 +159,7 @@ export function mountEntryFlow(options: {
         <text x="250" y="238" text-anchor="middle" fill="#c9efff" font-size="68" font-weight="750">${view.score ?? '—'}</text>
         <text x="250" y="286" text-anchor="middle" fill="#61c7ff" font-size="36" font-weight="600">${view.rating ?? ''}</text>
         <g fill="#8aa5b8" font-size="18" font-weight="600" text-anchor="middle"><text x="78" y="312">0</text><text x="422" y="312">${view.maximum}</text></g>
-      </svg>
+      </svg>` : ''}
       ${canShowCombined ? `<div class="trust-score-pagination" role="tablist" aria-label="Score evidence">
         ${(['static', 'combined'] as const).map(m => `<button type="button" role="tab" data-mode="${m}" aria-label="${m === 'static' ? 'Static' : 'Static + Dynamic'} scores" aria-selected="${mode === m}" tabindex="${mode === m ? 0 : -1}"><span></span></button>`).join('')}
       </div>` : ''}
@@ -182,11 +177,11 @@ export function mountEntryFlow(options: {
           </g>`;
         }).join('')}
       </svg>
-      ${evidenceNote ? `<p class="trust-evidence-note">${escapeHTML(evidenceNote)}</p>` : ''}
       </div>
       <button class="trust-mochi-launcher" type="button" data-ask-mochi aria-label="Ask Mochi" aria-expanded="false" aria-controls="trust-mochi-chat"><svg class="mochi-logo" viewBox="0 0 276 270" aria-hidden="true">${mochiArtwork()}</svg></button>`;
     if (activeDimension) refreshDimension();
     cancelAnimationFrame(gaugeFrame);
+    if (!showOverall) return;
     const liquid = report.querySelector<SVGGElement>('.trust-liquid')!;
     const fill = report.querySelector<SVGUseElement>('.trust-liquid__fill')!;
     const sheen = report.querySelector<SVGUseElement>('.trust-liquid__sheen')!;
