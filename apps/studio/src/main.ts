@@ -1,6 +1,7 @@
 import { mochiArtwork } from './mochi-artwork.ts';
 import { mountPortableVisualization } from './portable-visualization.ts';
 import { createFrameClock } from './portable-capture.ts';
+import { installContentFitting } from './fit-content.ts';
 import { INTRO_DURATION_MS, sceneEventIndex, type PortableSceneId } from './portable-scenes.ts';
 import './styles.css';
 import { mountEntryFlow } from './entry-flow.ts';
@@ -30,6 +31,7 @@ import {
   type EndpointInteraction,
   type RegistryId,
 } from './activity.ts';
+import './fit-content.css';
 
 const endpointInterfaceLogo = {
   a2a: new URL('../../../UI_elements_design/discovery/official-marks/a2a.svg', import.meta.url).href,
@@ -554,6 +556,7 @@ const publicationTipInspector = () => {
 
   return `
     <section class="publication-tip-inspector" data-publication-tip-inspector hidden aria-label="DNS-AID publication comparison">
+      <div class="publication-tip-content">
       <article class="publication-tip-explanation">
         <span class="publication-tip-explanation__idea" aria-hidden="true">
           <svg viewBox="-4 -16 80 88"><path d="M25 40c-6-5-9-11-9-18C16 10 24 2 36 2s20 8 20 20c0 7-3 13-9 18-3 3-5 7-5 12H30c0-5-2-9-5-12Z"/><path d="M30 59h12M33 65h6M36-6v-7M6 22h-7M73 22h-7M13 0 7-6M59 0l6-6"/></svg>
@@ -610,7 +613,8 @@ const publicationTipInspector = () => {
           </div>
         </div>
       </article>
-      <div class="publication-tip-navigation">
+      </div>
+      <div class="publication-tip-navigation" role="navigation" aria-label="Walkthrough navigation">
         <button class="publication-tip-back" type="button" data-publication-tip-back aria-label="Back to Step 8">&lt;&lt; Back</button>
         <button class="publication-tip-back" type="button" data-publication-portable>Portable Visualization &gt;&gt;</button>
       </div>
@@ -980,6 +984,7 @@ app.innerHTML = `
           <div>
             <h2 id="skynet-title" data-text="SKYNET">SKYNET</h2>
           </div>
+          <button class="timeline-return" type="button" data-return-live hidden>Return to live</button>
         </div>
 
         <div class="empty-inspector" data-empty-inspector>
@@ -999,6 +1004,7 @@ app.innerHTML = `
         </div>
 
         <div class="discovery-inspector" data-agent-inspector hidden>
+          <div class="evidence-viewport">
           <section
             class="request-flight"
             data-intake-evidence
@@ -1049,7 +1055,6 @@ app.innerHTML = `
               <section class="event-history timeline-card" data-event-history-section hidden>
                 <div class="event-history__heading">
                   <div><span>Timeline</span><small data-event-count>Step 2</small></div>
-                  <button type="button" data-return-live hidden>Return to live</button>
                 </div>
                 <div class="event-history__list" data-event-history-list></div>
               </section>
@@ -1117,6 +1122,7 @@ app.innerHTML = `
               </div>
               <div class="candidate-results" data-candidate-results></div>
             </section>
+          </div>
           </div>
           ${publicationTipInspector()}
         </div>
@@ -2086,7 +2092,6 @@ const renderActivity = () => {
       });
       eventHistoryList.append(button);
     });
-    if (!isPortableCapture) eventHistoryList.querySelector<HTMLElement>('.is-current')?.scrollIntoView({ block: 'nearest' });
   }
 
   const newerEventCount = eventCursor === null ? 0 : activityEvents.length - eventCursor - 1;
@@ -2355,6 +2360,10 @@ if (isPortableCapture) {
 
 
 if (!isPortableCapture) {
+  installContentFitting(app, () => {
+    alignUserFlow(); alignAgentQueryFlow(); alignRegistryFlows();
+    if (worldScene?.dataset.step === '8') alignEndpointDiscoveryBeams();
+  });
   const returnHome = () => {
     window.clearTimeout(introTimer);
     worldIntro?.remove();

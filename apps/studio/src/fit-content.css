@@ -1,0 +1,83 @@
+/* Live panels reserve space for controls and fit their complete illustrated
+   contents into the remainder. The capture document keeps its original layout. */
+html:not(.portable-capture) body { min-height: 100dvh; }
+.fit-viewport { position: relative; min-width: 0; min-height: 0; overflow: clip; }
+.fit-stage { position: absolute; display: flex; flex-direction: column; transform-origin: top left; }
+.fit-expanded { overflow: visible !important; max-height: none !important; }
+.fit-stage .endpoint-path-stage { transition: border-color .3s ease; }
+.timeline-return { flex-shrink: 0; padding: 8px; border: 1px solid #245979; border-radius: 5px; background: #081a29; color: #61c7ff; cursor: pointer; font: 700 10px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.timeline-return:focus-visible { outline: 2px solid #c9efff; outline-offset: 3px; }
+
+html:not(.portable-capture) .app-shell { height: 100dvh; min-height: 0; }
+html:not(.portable-capture) .app-shell > .studio { display: grid; height: 100%; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+html:not(.portable-capture) .app-shell .world-panel,
+html:not(.portable-capture) .app-shell .inspector-panel { height: 100%; min-height: 0; }
+html:not(.portable-capture) .app-shell .world-frame { min-height: 0; }
+html:not(.portable-capture) .app-shell .world-scene { flex: 1; width: 100%; height: 100%; min-height: 0; }
+html:not(.portable-capture) .app-shell .chat-composer { flex-shrink: 0; }
+html:not(.portable-capture) .app-shell .inspector-panel { overflow: visible; }
+html:not(.portable-capture) .app-shell .empty-inspector { flex: 1; min-height: 0; padding-block: 12px; }
+html:not(.portable-capture) .app-shell .panel-heading,
+html:not(.portable-capture) .app-shell .inspector-heading { flex-shrink: 0; }
+html:not(.portable-capture) .endpoint-interaction-visual:has(.endpoint-fallback:not([hidden])) { z-index: 14; }
+
+.evidence-viewport { display: contents; }
+html:not(.portable-capture) .evidence-viewport { display: none; flex: 1; }
+html:not(.portable-capture) .evidence-viewport:has([data-intake-evidence]:not([hidden]), [data-discovery-analysis]:not([hidden])) { display: block; }
+html:not(.portable-capture) .publication-tip-inspector { display: flex; flex-direction: column; min-height: 0; gap: 12px; padding-top: 8px; }
+html:not(.portable-capture) .publication-tip-content { display: block; flex: 1; min-height: 0; }
+html:not(.portable-capture) .publication-tip-content > .fit-stage { display: grid; grid-template-rows: minmax(174px, auto) 260px 300px; gap: 18px; }
+html:not(.portable-capture) .publication-tip-navigation { position: static; flex-shrink: 0; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+
+html:not(.portable-capture) .trust-layout > .trust-screen { display: grid; height: 100dvh; min-height: 0; }
+html:not(.portable-capture) .trust-screen .world-panel,
+html:not(.portable-capture) .trust-screen .inspector-panel { height: 100%; min-height: 0; }
+html:not(.portable-capture) .trust-world-frame { min-height: 0; }
+html:not(.portable-capture) .trust-report { display: flex; flex: 1; min-height: 0; flex-direction: column; }
+html:not(.portable-capture) .trust-score-mode { position: static; flex-shrink: 0; min-height: 24px; text-align: right; }
+html:not(.portable-capture) .trust-report__body { flex: 1; min-height: 0; left: auto; width: 100%; margin: 0; transform: none; }
+html:not(.portable-capture) .trust-report__body > .fit-stage > * { flex-shrink: 0; }
+html:not(.portable-capture) .trust-unavailable { flex: 1; min-height: 0; padding-top: 12px; }
+.mochi-chat__dimension { flex: 0 1 46%; max-height: none; min-height: 0; overflow: clip; }
+.mochi-chat__messages { min-height: 72px; }
+.entry-action span { min-width: 0; white-space: normal; text-align: center; }
+
+.portable-studio .panel-heading,
+.portable-selection h3,
+.portable-selection__heading,
+.portable-preview-heading,
+.portable-render-status,
+.portable-save-status { flex-shrink: 0; }
+.portable-steps { display: block; overflow: clip; }
+.portable-steps > .fit-stage { display: grid; gap: clamp(4px, .8dvh, 10px); }
+.portable-studio [data-portable-codes] { display: block; flex: 0 0 112px; height: 112px; max-height: none; overflow: clip; }
+.portable-studio [data-portable-codes] > .fit-stage { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.portable-preview { min-height: 0; }
+
+@media (max-width: 900px) {
+  html:not(.portable-capture) .app-shell > .studio,
+  html:not(.portable-capture) .trust-layout > .trust-screen { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+  html:not(.portable-capture) .app-shell .world-panel,
+  html:not(.portable-capture) .app-shell .inspector-panel,
+  html:not(.portable-capture) .trust-screen .world-panel,
+  html:not(.portable-capture) .trust-screen .inspector-panel { padding: 10px 12px; }
+  html:not(.portable-capture) .app-shell .panel-heading,
+  html:not(.portable-capture) .app-shell .inspector-heading,
+  html:not(.portable-capture) .trust-screen .panel-heading,
+  html:not(.portable-capture) .trust-screen .inspector-heading { min-height: 36px; }
+  html:not(.portable-capture) .app-shell h2,
+  html:not(.portable-capture) .trust-screen h2 { font-size: 30px; }
+  html:not(.portable-capture) .app-shell .chat-composer { margin-top: 6px; padding: 6px 10px; }
+  .walkthrough-home { top: 10px; left: auto; right: 12px; }
+  .portable-studio { display: grid; height: 100dvh; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 3fr) minmax(0, 2fr); }
+  .portable-studio .world-panel,
+  .portable-studio .inspector-panel { height: 100%; padding: 10px 12px; }
+  .portable-studio .panel-heading { min-height: 36px; }
+  .portable-studio h2 { font-size: 30px; }
+  .portable-selection { margin-top: 6px; padding: 8px; }
+  .portable-selection__heading { margin-block: 6px; }
+  .portable-actions { margin-top: 8px; }
+  .portable-preview-heading { margin-bottom: 6px; }
+  .portable-code { padding: 8px; }
+  .portable-studio [data-portable-codes] { flex-basis: 100px; height: 100px; }
+}
