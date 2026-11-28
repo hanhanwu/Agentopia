@@ -1,7 +1,7 @@
-type Rule = { selector: string; width?: number; height?: number };
+type Rule = { selector: string; width?: number; height?: number; centerWhen?: string };
 const rules: Rule[] = [
   { selector: '.app-shell .world-frame', width: 600, height: 620 },
-  { selector: '.evidence-viewport', width: 620 },
+  { selector: '.evidence-viewport', width: 620, centerWhen: '[data-intake-evidence]:not([hidden])' },
   { selector: '.publication-tip-content', width: 860 },
   { selector: '.trust-world-frame', width: 500, height: 500 },
   { selector: '.trust-report__body', width: 500 },
@@ -59,7 +59,8 @@ export function installContentFitting(root: HTMLElement, onFit?: () => void) {
       const scale = Math.min(1, width / Math.max(1, naturalWidth), height / Math.max(1, naturalHeight));
       stage.style.transform = `scale(${scale})`;
       stage.style.left = `${left + Math.max(0, (width - naturalWidth * scale) / 2)}px`;
-      stage.style.top = `${top}px`;
+      const centered = rule.centerWhen && viewport.querySelector(rule.centerWhen);
+      stage.style.top = `${top + (centered ? Math.max(0, (height - naturalHeight * scale) / 2) : 0)}px`;
       viewport.dataset.fitScale = String(scale);
     }
     onFit?.();

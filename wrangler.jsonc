@@ -1,5 +1,6 @@
 {
   "name": "agentopia-studio",
+  "keep_vars": true,
   "compatibility_date": "2026-11-27",
   "main": "apps/studio/edge/worker.mjs",
   "workers_dev": false,

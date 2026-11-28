@@ -296,6 +296,14 @@ try {
       await page.reload();
       await page.locator('[data-open-world]').click();
       await check(`walkthrough event ${completedRun[index].type}`);
+      if (['task.requested', 'search.intent-derived'].includes(completedRun[index].type)) {
+        const offset = await page.locator('.request-flight__mochi').evaluate(mochi => {
+          const character = mochi.getBoundingClientRect();
+          const panel = document.querySelector('.evidence-viewport').getBoundingClientRect();
+          return Math.abs((character.top + character.bottom) / 2 - (panel.top + panel.bottom) / 2);
+        });
+        assert(offset <= 2, `Step 1 Mochi is not centered at ${width}×${height}: ${offset}px`);
+      }
       if (completedRun[index].type === 'endpoints.discovery-started') {
         await page.waitForFunction(() => document.querySelector('[data-endpoint-path-stage]')?.dataset.explorable === 'true');
         for (const mechanism of ['ard', 'dns-aid', 'ans']) {
