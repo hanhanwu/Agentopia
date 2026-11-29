@@ -4,49 +4,11 @@
 * https://github.com/google-deepmind/concordia
 * https://github.com/a16z-infra/ai-town
 
-## Selected to Consider
+## Architecture research
 
-- Model every interaction as a causal chain of proposed action, resolved outcome, and delivered observation *(Concordia)*.
-  - **How:** Define linked, versioned events such as `action.proposed`, `action.resolved`, and `observation.delivered`, all carrying run, trace, span, causal-parent, source, visibility, and logical-time metadata.
-  - **Why:** This is the clearest foundation for Skynet: it prevents an agent's intention, the world's decision, and another agent's limited view from being mistaken for one another, while making explanations and replay trustworthy.
-
-- Build deterministic execution around an append-only event history and replaceable checkpoints *(AgentSociety and Concordia)*.
-  - **How:** Use a seeded scheduler with a numeric simulated clock, stable tie-breaking, and recorded nondeterministic inputs; keep events canonical and store snapshots separately for fast pause/resume, validating that state can be rebuilt from history.
-  - **Why:** Replayability is a defining product promise, and establishing determinism early avoids retrofitting it after timers, concurrency, LLM calls, and external agents make runs difficult to reproduce.
-
-- Make discovery decisions observable through an interchangeable policy interface *(Multi-Agent Marketplace)*.
-  - **How:** Start with simple deterministic and filtered discovery policies, but emit events for candidates considered, filters, validation, scores, ranking, rejection reasons, the returned set, and final selection; retain an oracle policy only for evaluation.
-  - **Why:** Agent discovery is central to the first-release story, and exposing the entire selection path gives Skynet unusually valuable evidence rather than showing only a polished final answer.
-
-- Put all human, agent, and scheduled actions through one authenticated command path *(AI Town)*.
-  - **How:** Define runtime-validated command unions; persist intent with command ID, actor, sequence, idempotency key, and causal IDs before execution; then append accepted/rejected and terminal outcome events after permission and invariant checks.
-  - **Why:** A single server-authoritative path prevents spoofing and hidden state mutations, makes failures inspectable, and lets the same scenario work consistently from the UI, an agent, a test, or a replay.
-
-- Separate fast world simulation from slow external work with durable task state machines *(AI Town)*.
-  - **How:** Keep deterministic world mutations synchronous per run, while representing LLM, tool, and remote-agent work as `scheduled`, `started`, `completed`, `failed`, `timed_out`, or `cancelled` tasks whose results re-enter through commands and events with idempotent retries.
-  - **Why:** This boundary keeps the world responsive and replayable even when real integrations are slow or unreliable, without prematurely introducing distributed infrastructure.
-
-- Encapsulate world capabilities in typed environment modules with explicit effects *(AgentSociety)*.
-  - **How:** Create a small TypeScript `EnvironmentModule` contract for lifecycle, snapshot/restore, and tool manifests; classify tools as read-only, state-changing, per-agent observation, or aggregate statistics, and wrap calls with policy, timeout, redaction, and lifecycle events.
-  - **Why:** This provides a clean extension point for tools and scenarios while preserving Agentopia's ownership of world state and giving Skynet consistent evidence about what was requested and what actually changed.
-
-- Drive the world, inspector, and replay controls from the same event-derived projections *(Multi-Agent Marketplace, AgentSociety, and AI Town)*.
-  - **How:** Stream shared read models without polling, synchronize selection by stable IDs and event time, and make any selected actor, message, task, or event update the world snapshot, causal trace, evidence view, and replay position together.
-  - **Why:** This interaction is the core Studio differentiator: users can move fluidly between an approachable animated world and the exact evidence behind what they see.
-
-- Use scripted agents and deterministic resolvers as the first vertical-slice fixtures *(Concordia)*.
-  - **How:** Implement one compact scenario covering discovery, rejection, selection, interaction, tool use, verification, and replay; lock its seed and expected invariants, then replace scripted components with LLM or external agents one boundary at a time.
-  - **Why:** A deterministic reference run makes UI work, schema evolution, regression testing, and later comparisons credible without letting model variability obscure platform defects.
-
-- Make verification a versioned, evidence-producing Skynet capability *(Multi-Agent Marketplace)*.
-  - **How:** Add checks for nonexistent actors, invented items, incorrect prices or totals, invalid transitions, and unmet success criteria; emit each result as a derived `Observation` linked to supporting and contradicting events and the analysis-method version.
-  - **Why:** Verification turns the system from a trace viewer into an analysis tool, demonstrates the distinction between facts and inference, and produces measurable outcomes for future experiments.
-
-- Treat sensitive or large content as protected artifacts rather than ordinary event payloads *(Concordia)*.
-  - **How:** Store prompts, outputs, files, and repeated context by digest; reference them from events with integrity, provenance, visibility, redaction, retention, and access metadata, while showing explicitly when details are unavailable.
-  - **Why:** This preserves a useful causal record without leaking credentials, private reasoning, or oversized content, and it gives first-party and external-agent observations the same honest security model.
-
-## Inspirations
+These are candidate design ideas, not a description of implemented Studio
+features. Each source below records its reusable contracts, execution and replay
+ideas, evidence boundaries, and licensing constraints once.
 
 ### microsoft/multi-agent-marketplace
 
