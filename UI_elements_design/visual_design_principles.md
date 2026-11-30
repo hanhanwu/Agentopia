@@ -183,6 +183,12 @@ unrequested resizing.
   centerlines, and opening elements retain their frames.
 - Inspect the first frame, motion path, and final frame for overlap or occlusion.
 
+## Assessment status labels
+
+- Never display `blocked` or `[blocked]` labels in the website or PDF.
+- Keep the internal assessment flag for calculation and evidence handling; show
+  the actual findings through Reasons and Improvement tips instead.
+
 ## Entry-flow trust gauge: mandatory color behavior
 
 Preserve this requirement in every future UI update or refactor of

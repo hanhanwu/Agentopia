@@ -65,8 +65,8 @@ export function parseTrustResponse(payload: unknown): TrustReport {
     status: report.status as TrustReport['status'], summary, presentation };
 }
 
-export async function fetchTrustReport(endpoint: string, signal: AbortSignal, progressive = false): Promise<TrustReport> {
-  const response = await fetch(TRUST_API.assessment, {
+export async function fetchTrustReport(endpoint: string, signal: AbortSignal, progressive = false, fetcher: typeof fetch = fetch): Promise<TrustReport> {
+  const response = await fetcher(TRUST_API.assessment, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ type: 'mcp', identifier: endpoint, ...(progressive ? {defer_explanations:true} : {}) }), signal,
   });
@@ -86,7 +86,7 @@ function pause(signal:AbortSignal):Promise<void> {
 }
 
 /** Refresh prose on the same retained assessment; never repeat collection or replace its scores. */
-export async function watchTrustExplanations(initial:TrustReport, signal:AbortSignal, update:(report:TrustReport)=>void):Promise<void> {
+export async function watchTrustExplanations(initial:TrustReport, signal:AbortSignal, update:(report:TrustReport)=>void, fetcher: typeof fetch = fetch):Promise<void> {
   let latest=initial;
   const scores=(report:TrustReport)=>JSON.stringify({summary:report.summary,status:report.status,
     display:report.presentation.score_display,
@@ -94,7 +94,7 @@ export async function watchTrustExplanations(initial:TrustReport, signal:AbortSi
   const expected=scores(initial);
   while(latest.explanations_status==='pending') {
     await pause(signal);
-    const response=await fetch(TRUST_API.explanations,{method:'POST',headers:{'Content-Type':'application/json'},
+    const response=await fetcher(TRUST_API.explanations,{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({export_id:initial.export_id}),signal});
     if(!response.ok)throw new Error('Explanations could not be loaded.');
     latest=parseTrustResponse(await response.json());

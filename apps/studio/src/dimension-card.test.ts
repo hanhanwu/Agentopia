@@ -4,6 +4,11 @@ import type {DimensionDisplay} from './trust-v23.ts';
 const value = (): DimensionDisplay => ({score_display:{ratio:.5,score:50,maximum:100,rating:'Good',color:'#ffd166'},
   positive_reasons:[],negative_reasons:[],tips:[],dynamic_status:'partial',blocked:false});
 describe('dimension card sections', () => {
+  it('never renders an internal blocker flag as a website label', () => {
+    const data=value();data.blocked=true;data.negative_reasons=['An essential check failed.'];
+    const html=renderDimensionCard('Connection','Static',data);
+    expect(html).not.toContain('blocked');expect(html).toContain('An essential check failed.');
+  });
   it('omits all empty lists and their headings', () => {
     const html=renderDimensionCard('Connection','Static',value());
     expect(html).not.toContain('<ul');expect(html).not.toContain('<h4');

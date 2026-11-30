@@ -76,6 +76,7 @@ export function createTrustScoreHandler(config: TrustServiceConfig, fetcher: typ
         if (pdf) {
           if (!upstream.headers.get('content-type')?.startsWith('application/pdf') || bytes.subarray(0,5).toString() !== '%PDF-') throw new Error('Invalid PDF');
           res.writeHead(200, { 'Content-Type': 'application/pdf', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
+            ...(upstream.headers.get('X-Agentopia-PDF-Format') === 'dimensions-v23' ? { 'X-Agentopia-PDF-Format': 'dimensions-v23' } : {}),
             'Content-Disposition': 'attachment; filename="agentopia-mcp-trust-score.pdf"' });
           res.end(bytes);
         } else if (chat) {

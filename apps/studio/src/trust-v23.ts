@@ -6,6 +6,10 @@ export const DIMENSION_LABELS: Record<TrustDimension, string> = {connection: 'Co
 export type ScoreDisplay = {ratio: number; score: number | null; maximum: number; rating: string | null; color: string};
 export type DimensionDisplay = {tip_estimated_gains?: (number | null)[]; tips_gain?: number | null; assessment_notes?: string[]; guidance_status?: 'available' | 'unavailable' | 'pending'; score_display: ScoreDisplay; positive_reasons: string[]; negative_reasons: string[]; tips: string[]; dynamic_status: string; blocked: boolean};
 export type V23Display = {version: '2.3'; saved_static_date?: string; modes: Record<TrustMode, {score_display: ScoreDisplay; dimensions: Record<TrustDimension, DimensionDisplay>}>};
+/** Use the same evidence-availability rule for website and terminal displays. */
+export function hasDynamicScores(display: V23Display): boolean {
+  return TRUST_DIMENSIONS.some(d => ['partial', 'available'].includes(display.modes.combined.dimensions[d].dynamic_status));
+}
 const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const invalid = (): never => {throw new Error('The assessment service returned an invalid V2.3 display.');};
 function display(v: unknown): ScoreDisplay {

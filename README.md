@@ -27,43 +27,15 @@
 
 ![Historical Trust Score](demo/trust_score_v1.gif)
 
-## Run Local Studio
+## Command-line trust scores
 
-Requires Node.js 20.19+ or 22.12+. Clone Agentopia and Agentopia_Lab into
-sibling directories. Set up the private service using its
-[setup guide](../Agentopia_Lab/Trust_Service/README.md#setup), then start it
-in a separate terminal:
-
-```bash
-cd ../Agentopia_Lab/Trust_Service
-npm start
-```
-
-From the Agentopia root, install dependencies and start Studio:
+The [CLI](packages/cli/README.md) uses the website's scoring backend and saves a PDF
+with overall and dimension scores, Reasons and Improvement tips. It shows Static
+first and automatically includes Static + Dynamic when evidence is available.
+No Mochi chat session or API key is needed. From this repository:
 
 ```bash
 npm install
-npm run dev
+npm run build:cli
+node packages/cli/dist/agentopia.js {YOUR MCP SERVER'S ENDPOINT}
 ```
-
-Use [.env.example](.env.example) for Studio's server-side service URL and token
-in the ignored `.env.local`; the token must match the private service.
-Open [localhost:8678](http://127.0.0.1:8678). Stop each server with `Ctrl+C`.
-
-## Development checks
-
-```bash
-npm test
-npm run build
-npm run test:layout -- 1280x720
-```
-
-The layout check uses synthetic API responses and a local Chrome/Playwright
-browser. The build includes the public/private boundary check.
-
-## Documentation
-
-- [Scenario and implementation map](CONTEXT/game_scenarios.md)
-- [Visual design rules](UI_elements_design/visual_design_principles.md)
-- [Architecture research and inspirations](CONTEXT/inspirations.md)
-- [Private scoring and service guides](../Agentopia_Lab/README.md#documentation-map)

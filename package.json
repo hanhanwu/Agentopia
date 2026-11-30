@@ -7,6 +7,7 @@
     "node": "^20.19.0 || >=22.12.0"
   },
   "scripts": {
+    "build:cli": "node packages/cli/build.mjs",
     "dev": "vite --host 127.0.0.1 --port 8678 --strictPort --open",
     "build": "tsc --noEmit && vite build && node scripts/check-public-boundary.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 8678 --strictPort",

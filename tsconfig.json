@@ -17,5 +17,5 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["apps/**/*.ts", "vite.config.ts", "vitest.config.ts"]
+  "include": ["apps/**/*.ts", "packages/cli/src/**/*.ts", "vite.config.ts", "vitest.config.ts"]
 }

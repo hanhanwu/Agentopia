@@ -9,8 +9,8 @@ function request(body:unknown={type:'mcp',identifier:'https://example.com/mcp'},
     headers:{host:'localhost:8678','content-type':'application/json'}}) as unknown as IncomingMessage;
 }
 class ResponseBuffer extends Writable {
-  status=0;chunks:Buffer[]=[];
-  writeHead(status:number) {this.status=status;return this;}
+  status=0;chunks:Buffer[]=[];headers:Record<string,string>={};
+  writeHead(status:number,headers:Record<string,string>={}) {this.status=status;this.headers=headers;return this;}
   _write(chunk:Buffer,_encoding:string,callback:()=>void) {this.chunks.push(chunk);callback();}
   text(){return Buffer.concat(this.chunks).toString();}
 }
@@ -62,10 +62,11 @@ describe('assessment API boundary',()=>{
     expect(fetcher).not.toHaveBeenCalled();
   });
   it('uses only an opaque export reference for PDF requests',async()=>{
-    const fetcher=vi.fn().mockResolvedValue(new Response('%PDF-example',{headers:{'Content-Type':'application/pdf'}}));
+    const fetcher=vi.fn().mockResolvedValue(new Response('%PDF-example',{headers:{'Content-Type':'application/pdf','X-Agentopia-PDF-Format':'dimensions-v23'}}));
     const res=new ResponseBuffer();
     await createTrustScoreHandler({url:'http://localhost:9000'},fetcher).handle(request({export_id:'synthetic-export-reference',report:{untrusted:true}},'/api/trust-score/v1/pdf'),response(res));
     expect(res.status).toBe(200);expect(res.text()).toBe('%PDF-example');
+    expect(res.headers['X-Agentopia-PDF-Format']).toBe('dimensions-v23');
     expect(JSON.parse(fetcher.mock.calls[0][1].body)).toEqual({export_id:'synthetic-export-reference'});
   });
   it('does not return upstream error bodies or execute a local fallback',async()=>{

@@ -1,0 +1,12 @@
+{
+  "name": "@agentopia/cli",
+  "version": "0.1.0",
+  "description": "Agentopia trust scores, reasons and improvement tips in your terminal",
+  "type": "module",
+  "bin": { "agentopia": "dist/agentopia.js" },
+  "files": ["dist/agentopia.js", "README.md"],
+  "engines": { "node": "^20.19.0 || >=22.12.0" },
+  "scripts": { "prepack": "node build.mjs" },
+  "publishConfig": { "access": "public" },
+  "repository": { "type": "git", "url": "https://github.com/hanhanwu/Agentopia.git", "directory": "packages/cli" }
+}

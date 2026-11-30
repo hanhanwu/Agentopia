@@ -51,6 +51,15 @@ describe('Cloudflare Studio boundary', () => {
     expect(res.headers.has('X-Private')).toBe(false);
   });
 
+  it('preserves the public PDF format marker without releasing private headers', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('%PDF-example', {
+      headers: { 'Content-Type': 'application/pdf', 'X-Agentopia-PDF-Format': 'dimensions-v23', 'X-Private': 'internal' },
+    })));
+    const res = await worker.fetch(post(`${assessment}/pdf`), environment());
+    expect(res.headers.get('X-Agentopia-PDF-Format')).toBe('dimensions-v23');
+    expect(res.headers.has('X-Private')).toBe(false);
+  });
+
   it('keeps malformed or insecure origin settings inside the JSON error boundary', async () => {
     const fetcher = vi.fn(); vi.stubGlobal('fetch', fetcher);
     for (const value of ['not a URL', 'http://studio.example', 'https://user:secret@studio.example', 'https://studio.example/private', 'https://studio.example?secret=value']) {
