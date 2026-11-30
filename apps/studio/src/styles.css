@@ -218,11 +218,8 @@ button { color: inherit; }
 .network-line { fill: none; stroke-width: 2.2; vector-effect: non-scaling-stroke; }
 .network-line--user { stroke: #375440; stroke-dasharray: 5 10; transition: stroke .3s ease, filter .3s ease; }
 .network-line--user.is-active { stroke: var(--green); filter: drop-shadow(0 0 7px rgba(69,255,138,.72)); animation: dash 1.1s linear infinite; }
-.network-line--agent { stroke: #5c4731; stroke-dasharray: 7 10; transition: stroke .3s ease, filter .3s ease; }
-.network-line--agent.is-active { stroke: var(--orange); filter: drop-shadow(0 0 7px rgba(255,173,92,.7)); animation: dash .8s linear infinite; }
 .network-arrow { stroke-width: 1.2; vector-effect: non-scaling-stroke; }
 .network-arrow--user { fill: var(--green); stroke: #d8ffe6; filter: drop-shadow(0 0 6px var(--green)); }
-.network-arrow--agent { fill: var(--orange); stroke: #fff0dd; filter: drop-shadow(0 0 6px var(--orange)); }
 
 .user-node { position: absolute; z-index: 7; left: 5%; bottom: 7%; width: 104px; text-align: center; }
 .user-node__pulse { position: absolute; left: 21px; top: -10px; width: 62px; height: 62px; border: 1px solid rgba(255,225,106,.28); border-radius: 50%; animation: userPulse 2.8s ease-out infinite; }
@@ -230,8 +227,7 @@ button { color: inherit; }
 .user-node small { display: block; margin-top: 9px; color: #557187; font: 500 8px ui-monospace, SFMono-Regular, Menlo, monospace; white-space: nowrap; }
 
 .world-agent { position: absolute; z-index: 8; width: 154px; height: 190px; padding: 0; border: 0; background: transparent; cursor: pointer; outline: none; }
-.world-agent--assistant { left: 25%; top: 43%; }.world-agent--cafe { right: 8%; top: 15%; opacity: 0; translate: 0 -90px; pointer-events: none; transition: opacity .55s ease, translate .7s cubic-bezier(.18,.82,.28,1.2); }
-.world-scene.is-searching .world-agent--cafe { opacity: 1; translate: 0; pointer-events: auto; }
+.world-agent--assistant { left: 25%; top: 43%; }
 .avatar { position: absolute; left: 22px; top: 9px; width: 110px; height: 110px; overflow: visible; transition: transform .2s ease, filter .2s ease; animation: idle 3s ease-in-out infinite; }
 .avatar--user-white { color: var(--user-white); filter: drop-shadow(0 0 11px rgba(255,255,255,.58)); }
 .avatar--user-white .squid-body { fill: #18222c; }
@@ -242,8 +238,7 @@ button { color: inherit; }
 .world-agent::after { content: ''; position: absolute; left: 13px; top: 0; width: 128px; height: 128px; border: 1px solid transparent; border-radius: 18px; transition: .2s ease; }
 .world-agent:hover::after, .world-agent:focus-visible::after, .world-agent.is-selected::after { border-color: currentColor; }
 .world-agent--assistant:hover::after, .world-agent--assistant:focus-visible::after, .world-agent--assistant.is-selected::after { box-shadow: 0 0 0 5px rgba(255,255,255,.06); }
-.world-agent--cafe:hover::after, .world-agent--cafe:focus-visible::after, .world-agent--cafe.is-selected::after { box-shadow: 0 0 0 5px rgba(255,173,92,.05); }
-.world-agent--assistant { color: var(--user-white); }.world-agent--cafe { color: var(--orange); }
+.world-agent--assistant { color: var(--user-white); }
 .world-agent__status { position: absolute; z-index: 4; top: 4px; right: 13px; width: 8px; height: 8px; border-radius: 50%; background: var(--green); border: 2px solid #071019; box-shadow: 0 0 9px var(--green); }
 .world-agent__beam-frame { position: absolute; left: 13px; top: 0; width: 128px; height: 128px; pointer-events: none; }
 .world-agent[data-activity-state='task-received'] .world-agent__status { background: #ffe16a; box-shadow: 0 0 11px #ffe16a; }
@@ -260,7 +255,6 @@ button { color: inherit; }
 .world-agent__label small { display: block; margin-top: 4px; color: #6f8673; font: 500 8px ui-monospace, SFMono-Regular, Menlo, monospace; white-space: nowrap; }
 .agent-bubble { position: absolute; z-index: 12; left: 50%; bottom: 180px; min-width: 150px; max-width: 210px; padding: 9px 11px; transform: translateX(-50%); border: 1px solid currentColor; border-radius: 8px; background: rgba(7,17,10,.97); box-shadow: 0 12px 32px rgba(0,0,0,.34); font: 700 9px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; text-align: center; }
 .world-agent--assistant .agent-bubble { color: var(--user-white); }
-.world-agent--cafe .agent-bubble { color: var(--orange); }
 .agent-bubble::after { content: ''; position: absolute; left: 50%; bottom: -5px; width: 8px; height: 8px; transform: translateX(-50%) rotate(45deg); border-right: 1px solid currentColor; border-bottom: 1px solid currentColor; background: #061018; }
 .chat-composer { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 12px; align-items: center; margin-top: 14px; padding: 11px 12px; border: 1px solid var(--line-strong); border-radius: 12px; background: #09150d; box-shadow: 0 16px 36px rgba(0,0,0,.18); transition: border-color .2s ease, box-shadow .2s ease; }
 .chat-composer:focus-within { border-color: rgba(69,255,138,.7); box-shadow: 0 0 0 3px rgba(69,255,138,.07), 0 16px 36px rgba(0,0,0,.18); }
@@ -403,7 +397,7 @@ button { color: inherit; }
   .world-onboarding { top: 25%; width: 72%; }.world-onboarding strong { font-size: 25px; }
   .service-scout { scale: .78; }
   .world-agent { transform: scale(.84); transform-origin: center; }
-  .world-agent--assistant { left: 18%; top: 42%; }.world-agent--cafe { right: 0; top: 14%; }
+  .world-agent--assistant { left: 18%; top: 42%; }
   .user-node { left: 1%; }
   .chat-composer { grid-template-columns: 42px minmax(0,1fr) auto; gap: 9px; }.composer-agent { width: 40px; height: 40px; }.composer-agent .avatar { width: 35px; height: 35px; }
   .chat-composer button span { display: none; }

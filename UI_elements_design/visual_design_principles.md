@@ -185,7 +185,7 @@ unrequested resizing.
 
 ## Assessment status labels
 
-- Never display `blocked` or `[blocked]` labels in the website or PDF.
+- Never display `blocked` or `[blocked]` labels in the website, PDF or terminal text.
 - Keep the internal assessment flag for calculation and evidence handling; show
   the actual findings through Reasons and Improvement tips instead.
 

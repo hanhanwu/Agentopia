@@ -10,7 +10,7 @@ import { savePDF } from './save-pdf.ts';
 function payload(state = 'complete', dynamic = 'unavailable') {
   const display = (score: number | null) => ({ score, ratio: (score ?? 0) / 100, maximum: 100, rating: score === null ? null : 'Good', color: '#61c7ff' });
   const dimension = (score: number | null, status: string) => ({
-    score_display: display(score), positive_reasons: ['Discovery succeeded.'], negative_reasons: [],
+    score_display: display(score), positive_reasons: ['Discovery succeeded.'], negative_reasons: [] as string[],
     tips: ['Check access.'], assessment_notes: [], dynamic_status: status, blocked: false,
     guidance_status: state === 'pending' ? 'pending' : 'available', tips_gain: null, tip_estimated_gains: [null],
   });
