@@ -3,6 +3,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { describe, expect, it, vi } from 'vitest';
 import { createTrustScoreHandler } from './trust-score-api.ts';
 import { displayResponse } from '../src/trust-display.fixture.ts';
+import { scoreFixture } from '../src/trust-scores.fixture.ts';
 
 function request(body:unknown={type:'mcp',identifier:'https://example.com/mcp'},url='/api/trust-score/v1') {
   return Object.assign(Readable.from([JSON.stringify(body)]),{method:'POST',url,socket:{remoteAddress:'127.0.0.1'},
@@ -17,6 +18,23 @@ class ResponseBuffer extends Writable {
 const response = (res:ResponseBuffer)=>res as unknown as ServerResponse;
 
 describe('assessment API boundary',()=>{
+  it('forwards score-only requests without LLM configuration or explanation flags and validates identity', async () => {
+    const data = scoreFixture();
+    Object.assign(data.modes.static.dimensions.connection, { private: 'PRIVATE_SENTINEL' });
+    const fetcher = vi.fn<typeof fetch>(async () => Response.json(data));
+    const handler = createTrustScoreHandler({ url: 'http://localhost:9000' }, fetcher);
+    const res = new ResponseBuffer();
+    await handler.handle(request({ type: 'mcp', identifier: data.subject.endpoint,
+      llm: { api_key: 'caller-secret' }, defer_explanations: true }, '/api/trust-score/v1/scores'), response(res));
+    expect(res.status).toBe(200);
+    expect(JSON.parse(fetcher.mock.calls[0][1]!.body as string)).toEqual({ type: 'mcp', identifier: data.subject.endpoint });
+    expect(String(fetcher.mock.calls[0][0])).toContain('/scores');
+    expect(res.text()).not.toContain('PRIVATE_SENTINEL');
+    data.subject.endpoint = 'https://other.example/mcp';
+    const wrong = new ResponseBuffer();
+    await handler.handle(request(undefined, '/api/trust-score/v1/scores'), response(wrong));
+    expect(wrong.status).toBe(502);
+  });
   it('sends only endpoint input, keeps credentials server-side and strips extra response metadata',async()=>{
     const payload=displayResponse();Object.assign(payload.report,{internal_metadata:'PRIVATE_SENTINEL'});
     const fetcher=vi.fn().mockResolvedValue(new Response(JSON.stringify(payload)));

@@ -18,8 +18,8 @@
 👉 [Enter the exhibition >>](demo/exhibition.md)
 
 
-## Command Line Trust Scores
-Run one command to get trust score PDF report, chang `YOUR MCP SERVER'S ENDPOINT` to your MCP endpoint:
+## One Command Line to Download PDF Report
+Change `YOUR MCP SERVER'S ENDPOINT` to your MCP endpoint:
 
 ```bash
 export_id=$(curl --fail-with-body --silent --show-error \

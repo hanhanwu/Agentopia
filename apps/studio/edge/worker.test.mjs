@@ -18,6 +18,26 @@ const post = (path = assessment, options = {}) => new Request(`${origin}${path}`
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); vi.restoreAllMocks(); });
 
 describe('Cloudflare Studio boundary', () => {
+  it('rate limits score-only submissions and forwards Retry-After without caller credentials', async () => {
+    const fetcher = vi.fn().mockResolvedValueOnce(new Response('ok')).mockResolvedValueOnce(new Response('{}', {
+      status: 429, headers: { 'Content-Type': 'application/json', 'Retry-After': '3' },
+    }));
+    vi.stubGlobal('fetch', fetcher);
+    const env = environment();
+    const res = await worker.fetch(post(`${assessment}/scores`, {
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer caller-secret' },
+    }), env);
+    expect(res.status).toBe(429);
+    expect(res.headers.get('Retry-After')).toBe('3');
+    expect(env.STUDIO_WRITES.limit).toHaveBeenCalledTimes(1);
+    expect(fetcher.mock.calls[1][0]).toBe(`https://studio.example${assessment}/scores`);
+    expect(fetcher.mock.calls[1][1].headers.get('Authorization')).toBe('Bearer edge-test-secret');
+    env.STUDIO_WRITES.limit.mockResolvedValue({ success: false });
+    const limited = await worker.fetch(post(`${assessment}/scores`), env);
+    expect(limited.status).toBe(429);
+    expect(limited.headers.get('Retry-After')).toBe('2');
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
   it('serves static assets and rejects unknown API routes without an upstream request', async () => {
     const fetcher = vi.fn(); vi.stubGlobal('fetch', fetcher);
     const env = environment();

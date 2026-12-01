@@ -30,7 +30,7 @@ export function requireLocalRequest(req: IncomingMessage) {
 
 export function sendJSON(res: ServerResponse, status: number, body: unknown) {
   if (res.destroyed) return;
-  res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+  res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...(status === 429 ? { 'Retry-After': '2' } : {}) });
   res.end(JSON.stringify(body));
 }
 

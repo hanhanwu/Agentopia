@@ -1,8 +1,8 @@
 const trust = '/api/trust-score/v1';
-const trustRoutes = new Set([trust, `${trust}/chat`, `${trust}/explanations`, `${trust}/pdf`]);
+const trustRoutes = new Set([trust, `${trust}/chat`, `${trust}/explanations`, `${trust}/pdf`, `${trust}/scores`]);
 
 function json(status, body) {
-  return Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
+  return Response.json(body, { status, headers: { 'Cache-Control': 'no-store', ...(status === 429 ? { 'Retry-After': '2' } : {}) } });
 }
 
 async function wakeStudio(origin, signal) {
@@ -68,7 +68,7 @@ export default {
     if ((origin && origin !== url.origin) || request.headers.get('sec-fetch-site') === 'cross-site') {
       return json(403, { error: 'Same-origin requests only.' });
     }
-    if (request.method === 'POST' && (url.pathname === trust || url.pathname === `${trust}/chat` || url.pathname === '/api/portable')) {
+    if (request.method === 'POST' && (url.pathname === trust || url.pathname === `${trust}/scores` || url.pathname === `${trust}/chat` || url.pathname === '/api/portable')) {
       const limiter = portable ? env.STUDIO_EXPORTS : env.STUDIO_WRITES;
       const { success } = await limiter.limit({ key: request.headers.get('cf-connecting-ip') ?? 'unknown' });
       if (!success) return json(429, { error: 'Too many requests. Try again shortly.' });
@@ -86,7 +86,7 @@ export default {
       target.pathname = url.pathname;
       const signal = AbortSignal.any([request.signal, AbortSignal.timeout(125_000)]);
       // Wake the API before new work so a cold start cannot replay an export or assessment.
-      if (request.method === 'POST' && (url.pathname === trust || url.pathname === '/api/portable') && !await wakeStudio(target, signal)) {
+      if (request.method === 'POST' && (url.pathname === trust || url.pathname === `${trust}/scores` || url.pathname === '/api/portable') && !await wakeStudio(target, signal)) {
         return json(503, { error: 'Studio is starting. Try again shortly.' });
       }
       const upstream = await fetch(target.href, { method: request.method, body: request.body, headers, signal, redirect: 'manual' });
@@ -95,7 +95,7 @@ export default {
         return json(502, { error: 'Studio API returned an unexpected redirect.' });
       }
       const responseHeaders = new Headers({ 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
-      for (const name of ['Content-Type', 'Content-Disposition', 'X-Agentopia-PDF-Format']) {
+      for (const name of ['Content-Type', 'Content-Disposition', 'X-Agentopia-PDF-Format', 'Retry-After']) {
         const value = upstream.headers.get(name);
         if (value) responseHeaders.set(name, value);
       }

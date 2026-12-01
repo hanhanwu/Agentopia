@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentopia-trust-sdk"
+version = "0.1.0"
+description = "Async Python client for Agentopia MCP trust scores and caller-owned LLM interpretation"
+requires-python = ">=3.10"
+dependencies = ["httpx>=0.27,<1"]
+
+[project.optional-dependencies]
+notebook = ["ipykernel>=6", "nbformat>=5"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+agentopia = ["py.typed"]

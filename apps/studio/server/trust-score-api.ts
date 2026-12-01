@@ -1,3 +1,4 @@
+import { parseTrustScores } from '../src/trust-scores.ts';
 import { isOpaqueReference, parseChatRequest, parseChatResponse } from '../src/mochi-contract.ts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { loadEnv, type Plugin, type PreviewServer, type ViteDevServer } from 'vite';
@@ -40,7 +41,7 @@ export function createTrustScoreHandler(config: TrustServiceConfig, fetcher: typ
           const result = resolveTrustInput(input.type, typeof input.identifier === 'string' ? input.identifier : '');
           if (result.status !== 'ready') throw new LocalAPIError(result.status === 'unavailable' ? 422 : 400, result.message);
           request = { type: 'mcp', identifier: result.endpoint };
-          if(input.defer_explanations===true)request.defer_explanations=true;
+          if(path !== TRUST_API.scores && input.defer_explanations===true)request.defer_explanations=true;
         }
         if (!config.url) throw new LocalAPIError(503, 'The assessment service is not configured.');
         const target = new URL(config.url);
@@ -79,6 +80,10 @@ export function createTrustScoreHandler(config: TrustServiceConfig, fetcher: typ
             ...(upstream.headers.get('X-Agentopia-PDF-Format') === 'dimensions-v23' ? { 'X-Agentopia-PDF-Format': 'dimensions-v23' } : {}),
             'Content-Disposition': 'attachment; filename="agentopia-mcp-trust-score.pdf"' });
           res.end(bytes);
+        } else if (path === TRUST_API.scores) {
+          const scores = parseTrustScores(JSON.parse(bytes.toString('utf8')));
+          if (scores.subject.endpoint !== request.identifier) throw new Error('Mismatched endpoint');
+          sendJSON(res, 200, scores);
         } else if (chat) {
           sendJSON(res, 200, parseChatResponse(JSON.parse(bytes.toString('utf8'))));
         } else {

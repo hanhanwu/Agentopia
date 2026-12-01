@@ -28,7 +28,7 @@ function authorize(req: IncomingMessage) {
 // Only assessments need to wake a sleeping scorer. Wait for readiness before
 // sending a POST so a cold start cannot accidentally submit the same job twice.
 const fetchTrust: typeof fetch = async (input, init) => {
-  if (new URL(input as URL).pathname === TRUST_API.assessment) {
+  if ([TRUST_API.assessment, TRUST_API.scores].some(path => path === new URL(input as URL).pathname)) {
     const signal = AbortSignal.any([AbortSignal.timeout(14_000), ...(init?.signal ? [init.signal] : [])]);
     while (true) {
       signal.throwIfAborted();
