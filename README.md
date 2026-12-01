@@ -15,6 +15,7 @@
 
 ![Portable visualization](demo/portable_gif.gif)
 
+👉 [Enter the exhibition >>](demo/exhibition.md)
 
 
 ## Command Line Trust Scores
