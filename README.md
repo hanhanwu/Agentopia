@@ -18,6 +18,11 @@
 👉 [Enter the exhibition >>](demo/exhibition.md)
 
 
+## Python SDK Guidance
+
+* [Follow the guidance >>](packages/python/examples/trust_scores.ipynb)
+
+
 ## One Command Line to Download PDF Report
 Change `YOUR MCP SERVER'S ENDPOINT` to your MCP endpoint:
 

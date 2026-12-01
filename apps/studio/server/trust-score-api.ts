@@ -4,7 +4,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { loadEnv, type Plugin, type PreviewServer, type ViteDevServer } from 'vite';
 import { parseTrustResponse } from '../src/trust-score.ts';
 import { resolveTrustInput } from '../src/trust-input.ts';
-import { LocalAPIError, readJSON, requireLocalRequest, sendJSON } from './local-api.ts';
+import { LocalAPIError, readJSON, readResponseBytes, requireLocalRequest, sendJSON } from './local-api.ts';
 
 import { TRUST_API, TRUST_RESPONSE_SCHEMA } from '../src/trust-contract.ts';
 export type TrustServiceConfig = { url: string; token?: string };
@@ -60,19 +60,7 @@ export function createTrustScoreHandler(config: TrustServiceConfig, fetcher: typ
               upstream.status === 403 ? 'This MCP endpoint is unavailable for hosted assessment.' : 'The assessment could not be completed. Try again.');
         }
         // Bound responses and never pass through upstream headers or diagnostic messages.
-        const chunks: Uint8Array[] = []; let size = 0;
-        if (!upstream.body) throw new Error('Empty response');
-        const reader = upstream.body.getReader();
-        try {
-          while (true) {
-            const {done, value} = await reader.read();
-            if (done) break;
-            size += value.length;
-            if (size > (pdf ? 10 * 1024 * 1024 : 512 * 1024)) { controller.abort(); throw new Error('Oversized response'); }
-            chunks.push(value);
-          }
-        } finally { reader.releaseLock(); }
-        const bytes = Buffer.concat(chunks);
+        const bytes = await readResponseBytes(upstream, pdf ? 10 * 1024 * 1024 : 512 * 1024);
         if (res.destroyed) return;
         if (pdf) {
           if (!upstream.headers.get('content-type')?.startsWith('application/pdf') || bytes.subarray(0,5).toString() !== '%PDF-') throw new Error('Invalid PDF');

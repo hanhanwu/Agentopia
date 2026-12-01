@@ -34,6 +34,24 @@ export function sendJSON(res: ServerResponse, status: number, body: unknown) {
   res.end(JSON.stringify(body));
 }
 
+/** Bound upstream bytes before parsing JSON or forwarding a PDF. */
+export async function readResponseBytes(response: Response, limit: number): Promise<Buffer> {
+  if (!response.body) throw new Error('Empty response');
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.length;
+      if (size > limit) { await reader.cancel(); throw new Error('Oversized response'); }
+      chunks.push(value);
+    }
+    return Buffer.concat(chunks);
+  } finally { reader.releaseLock(); }
+}
+
 export async function readJSON(req: IncomingMessage, limit: number): Promise<unknown> {
   if (!req.headers['content-type']?.startsWith('application/json')) throw new LocalAPIError(415, 'Expected JSON.');
   const chunks: Buffer[] = [];
