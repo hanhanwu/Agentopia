@@ -15,8 +15,6 @@
 
 ![Portable visualization](demo/portable_gif.gif)
 
-👉 [Enter the exhibition >>](demo/exhibition.md)
-
 
 ## Python SDK Guidance
 
@@ -36,3 +34,8 @@ curl --fail --show-error \
   --json "{\"export_id\":\"$export_id\"}" \
   --output agentopia-report.pdf
 ```
+
+
+## Exhibition
+
+👉 [Enter the exhibition >>](demo/exhibition.md)
