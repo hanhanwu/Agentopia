@@ -18,11 +18,19 @@
 
 ## Python SDK Guidance
 
+Get Static and Static + Dynamic scores with Python 3.10 or later. No LLM credentials are required:
+
+```bash
+python -m pip install agentopia-trust-sdk
+```
+
+* [SDK installation and usage](packages/python/README.md)
 * [Follow the guidance >>](packages/python/examples/trust_scores.ipynb)
 
 
 ## One Command Line to Download PDF Report
-Change `YOUR MCP SERVER'S ENDPOINT` to your MCP endpoint:
+* **No need to install anything, just run one command anywhere in your terminal.**
+* Change `YOUR MCP SERVER'S ENDPOINT` to your MCP endpoint:
 
 ```bash
 export_id=$(curl --fail-with-body --silent --show-error \
@@ -38,4 +46,4 @@ curl --fail --show-error \
 
 ## Exhibition
 
-👉 [Enter the exhibition >>](demo/exhibition.md)
+* [Enter the exhibition >>](demo/exhibition.md)
