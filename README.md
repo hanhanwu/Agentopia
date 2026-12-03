@@ -30,10 +30,14 @@ python -m pip install agentopia-trust-sdk
 
 ## TypeScript SDK
 
-The `agentopia-trust-sdk` npm release is in preparation. The ESM client returns
-both numeric score modes with Node.js 22.12 or later, without LLM credentials.
+Get Static and Static + Dynamic scores with TypeScript or JavaScript on Node.js
+22.12 or later. The SDK uses ESM imports. No LLM credentials are required:
 
-* [Installation, code examples and output](packages/typescript/README.md)
+```bash
+npm install agentopia-trust-sdk
+```
+
+* [Published npm package](https://www.npmjs.com/package/agentopia-trust-sdk)
 
 
 ## One Command Line to Download PDF Report
