@@ -50,7 +50,7 @@ scores or unavailable values as endpoint behavior and backend evidence change.
 The UTC timestamp identifies the assessment; it does not establish retained test
 freshness.
 
-The packaged example also accepts an endpoint:
+To pass an endpoint on the command line, run:
 
 ```bash
 node node_modules/agentopia-trust-sdk/examples/trust-scores.mjs https://api.ssearch.cc/mcp

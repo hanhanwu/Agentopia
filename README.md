@@ -37,7 +37,7 @@ Get Static and Static + Dynamic scores with TypeScript or JavaScript on Node.js
 npm install agentopia-trust-sdk
 ```
 
-* [Published npm package](https://www.npmjs.com/package/agentopia-trust-sdk)
+* [Follow the guidance >>](https://www.npmjs.com/package/agentopia-trust-sdk)
 
 
 ## One Command Line to Download PDF Report
