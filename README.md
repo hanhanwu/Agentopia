@@ -28,6 +28,14 @@ python -m pip install agentopia-trust-sdk
 * [Follow the guidance >>](packages/python/examples/trust_scores.ipynb)
 
 
+## TypeScript SDK
+
+The `agentopia-trust-sdk` npm release is in preparation. The ESM client returns
+both numeric score modes with Node.js 22.12 or later, without LLM credentials.
+
+* [Installation, code examples and output](packages/typescript/README.md)
+
+
 ## One Command Line to Download PDF Report
 * **No need to install anything, just run one command anywhere in your terminal.**
 * Change `YOUR MCP SERVER'S ENDPOINT` to your MCP endpoint:

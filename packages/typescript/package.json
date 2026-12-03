@@ -1,0 +1,23 @@
+{
+  "name": "agentopia-trust-sdk",
+  "version": "0.1.0",
+  "description": "Async TypeScript and JavaScript client for Agentopia MCP trust scores",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/types/packages/typescript/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/packages/typescript/src/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist", "examples", "README.md", "REFERENCE.md", "LICENSE"],
+  "engines": { "node": ">=22.12.0" },
+  "scripts": { "prepack": "node build.mjs" },
+  "publishConfig": { "access": "public", "registry": "https://registry.npmjs.org/" },
+  "license": "Apache-2.0",
+  "homepage": "https://agentopia.hanhanwu.com",
+  "repository": { "type": "git", "url": "https://github.com/hanhanwu/Agentopia.git", "directory": "packages/typescript" },
+  "bugs": { "url": "https://github.com/hanhanwu/Agentopia/issues" },
+  "keywords": ["agentopia", "mcp", "trust", "sdk", "typescript"]
+}
