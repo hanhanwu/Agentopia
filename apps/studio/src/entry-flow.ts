@@ -1,3 +1,4 @@
+import { renderTrustHistory } from './trust-history-chart.ts';
 import { gaugeColor, renderTrustGauge, renderTrustRadar } from './trust-charts.ts';
 import { TRUST_DIMENSIONS, DIMENSION_LABELS, hasDynamicScores, type TrustDimension, type TrustMode } from './trust-v23.ts';
 import { mountMochiChat } from './mochi-chat.ts';
@@ -83,6 +84,7 @@ export function mountEntryFlow(options: {
   let subject: SubjectType | null = null;
   let gaugeFrame = 0;
   let mode: TrustMode = 'static';
+  let historySelected = false;
   let canShowCombined = false;
   let activeDimension: TrustDimension | null = null;
   let reportData: TrustReport | null = null;
@@ -103,7 +105,7 @@ export function mountEntryFlow(options: {
   function clearReport() {
     chat.reset();
     pending?.abort(); pending = null; detailsPending?.abort(); detailsPending = null;
-    cancelAnimationFrame(gaugeFrame); mode = 'static'; activeDimension = null;
+    cancelAnimationFrame(gaugeFrame); mode = 'static'; historySelected = false; delete report.dataset.view; activeDimension = null;
     canShowCombined = false;
     reportData = null; report.setAttribute('aria-busy', 'false');
     report.replaceChildren();
@@ -124,25 +126,25 @@ export function mountEntryFlow(options: {
     canShowCombined = hasDynamicScores(v23);
     const selected = v23.modes[mode];
     const view = selected.score_display;
-    if (view.score === null && TRUST_DIMENSIONS.every(d => selected.dimensions[d].score_display.score === null)) {
+    if (!data.history && view.score === null && TRUST_DIMENSIONS.every(d => selected.dimensions[d].score_display.score === null)) {
       showStatus('More evidence is needed to show a trust score for this endpoint. Try again later or check another endpoint.', 'ready');
       return;
     }
     const showOverall = view.score !== null && TRUST_DIMENSIONS.filter(d => selected.dimensions[d].score_display.score !== null).length >= 2;
     report.dataset.state = 'ready';
+    report.dataset.view = historySelected ? 'history' : mode;
+    const tabs = `<div class="trust-score-pagination" role="tablist" aria-label="Trust score views">${availableViews().map(value =>
+      `<button type="button" role="tab" data-mode="${value}" aria-label="${value === 'history' ? 'Monthly trust scores' : value === 'static' ? 'Static scores' : 'Static + Dynamic scores'}" aria-selected="${value === currentView()}" tabindex="${value === currentView() ? 0 : -1}"><span></span></button>`).join('')}</div>`;
+    const history = data.history ?? {version: '2.3' as const, through: new Date().toISOString().slice(0,7), points: []};
     report.innerHTML = `
-      <div class="trust-score-mode" role="status">Static${mode === 'combined' ? ' + <span>Dynamic</span>' : ''}</div>
+      <div class="trust-score-mode" role="status">${historySelected ? 'Monthly trust scores' : `Static${mode === 'combined' ? ' + <span>Dynamic</span>' : ''}`}</div>
       <div class="trust-report__body">
-      ${showOverall ? renderTrustGauge(view) : ''}
-      ${canShowCombined ? `<div class="trust-score-pagination" role="tablist" aria-label="Score evidence">
-        ${(['static', 'combined'] as const).map(m => `<button type="button" role="tab" data-mode="${m}" aria-label="${m === 'static' ? 'Static' : 'Static + Dynamic'} scores" aria-selected="${mode === m}" tabindex="${mode === m ? 0 : -1}"><span></span></button>`).join('')}
-      </div>` : ''}
-      ${renderTrustRadar(selected, true, layout.classList.contains('has-mochi') ? activeDimension : null)}
+      ${historySelected ? `${renderTrustHistory(history)}${tabs}` : `${showOverall ? renderTrustGauge(view) : ''}${tabs}${renderTrustRadar(selected, true, layout.classList.contains('has-mochi') ? activeDimension : null)}`}
       </div>
       <button class="trust-mochi-launcher" type="button" data-ask-mochi aria-label="Ask Mochi" aria-expanded="false" aria-controls="trust-mochi-chat"><svg class="mochi-logo" viewBox="0 0 276 270" aria-hidden="true">${mochiArtwork()}</svg></button>`;
     if (activeDimension) refreshDimension();
     cancelAnimationFrame(gaugeFrame);
-    if (!showOverall) return;
+    if (historySelected || !showOverall) return;
     const liquid = report.querySelector<SVGGElement>('.trust-liquid')!;
     const fill = report.querySelector<SVGUseElement>('.trust-liquid__fill')!;
     const sheen = report.querySelector<SVGUseElement>('.trust-liquid__sheen')!;
@@ -226,7 +228,10 @@ export function mountEntryFlow(options: {
     showStatus('Calculating the Trust Score...', 'loading'); report.setAttribute('aria-busy', 'true');
     try {
       const data = await fetchTrustReport(result.endpoint, controller.signal, true);
-      if (pending === controller) { renderReport(data); loadExplanations(data); }
+      if (pending === controller) {
+        if (data.history && data.status === 'unavailable') historySelected = true;
+        renderReport(data); loadExplanations(data);
+      }
     } catch {
       if (pending === controller) {
         showStatus('A score is not available right now. Try again shortly or check another endpoint.', 'ready');
@@ -241,15 +246,25 @@ export function mountEntryFlow(options: {
     const element = opener ?? report.querySelector<SVGGElement>(`[data-dimension="${activeDimension}"]`)!;
     chat.showDimension(element, DIMENSION_LABELS[activeDimension], mode === 'static' ? 'Static' : 'Static + Dynamic', reportData.v23.modes[mode].dimensions[activeDimension], !opener);
   }
-  function selectMode(next: TrustMode, focus = false) {
-    if (!reportData || !canShowCombined || mode === next) return;
-    mode = next; chat.modeChanged(); renderReport(reportData);
-    if (focus) report.querySelector<HTMLButtonElement>(`[data-mode="${mode}"]`)!.focus({preventScroll:true});
+  type ScoreView = TrustMode | 'history';
+  function availableViews(): ScoreView[] { return canShowCombined ? ['static', 'combined', 'history'] : ['static', 'history']; }
+  function currentView(): ScoreView { return historySelected ? 'history' : mode; }
+  function selectMode(next: ScoreView, focus = false) {
+    if (!reportData || !availableViews().includes(next) || currentView() === next) return;
+    historySelected = next === 'history';
+    if (!historySelected) { mode = next as TrustMode; chat.modeChanged(); }
+    else { activeDimension = null; chat.clearDimension(); }
+    renderReport(reportData);
+    if (focus) report.querySelector<HTMLButtonElement>(`[data-mode="${next}"]`)!.focus({preventScroll:true});
+  }
+  function stepView(direction: number, focus = false, wrap = false) {
+    const views = availableViews(), index = views.indexOf(currentView()) + direction;
+    selectMode(views[wrap ? (index + views.length) % views.length : Math.max(0, Math.min(views.length - 1, index))], focus);
   }
   report.addEventListener('click', event => {
     const target = event.target as Element;
     const tab = target.closest<HTMLElement>('[data-mode]');
-    if (tab) {selectMode(tab.dataset.mode as TrustMode, true); return;}
+    if (tab) {selectMode(tab.dataset.mode as ScoreView, true); return;}
     const dimension = target.closest<SVGGElement>('[data-dimension]');
     if (dimension) {activeDimension = dimension.dataset.dimension as TrustDimension; refreshDimension(dimension); return;}
     const ask = target.closest<HTMLButtonElement>('[data-ask-mochi]');
@@ -258,28 +273,31 @@ export function mountEntryFlow(options: {
   report.addEventListener('keydown', event => {
     const target = event.target as Element;
     if (target.closest('[role="tablist"]') && ['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) {
-      event.preventDefault(); selectMode(event.key === 'Home' ? 'static' : event.key === 'End' ? 'combined' : mode === 'static' ? 'combined' : 'static', true);
+      event.preventDefault();
+      if (event.key === 'Home') selectMode('static', true);
+      else if (event.key === 'End') selectMode('history', true);
+      else stepView(event.key === 'ArrowRight' ? 1 : -1, true, true);
     }
     const dimension = target.closest<SVGGElement>('[data-dimension]');
     if (dimension && ['Enter', ' '].includes(event.key)) {event.preventDefault(); activeDimension = dimension.dataset.dimension as TrustDimension; refreshDimension(dimension);}
   });
   let drag: {x: number; y: number; id: number} | null = null;
   report.addEventListener('pointerdown', event => {
-    if (canShowCombined && !(event.target as Element).closest('button, [role="button"]')) drag = {x:event.clientX, y:event.clientY, id:event.pointerId};
+    if (reportData?.v23 && !(event.target as Element).closest('button, [role="button"]')) drag = {x:event.clientX, y:event.clientY, id:event.pointerId};
   });
   report.addEventListener('pointerup', event => {
     if (drag?.id === event.pointerId) {
       const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
-      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) selectMode(dx < 0 ? 'combined' : 'static');
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) stepView(dx < 0 ? 1 : -1);
     }
     drag = null;
   });
   report.addEventListener('pointercancel', () => {drag = null;});
   let wheelAt = 0;
   report.addEventListener('wheel', event => {
-    if (canShowCombined && Math.abs(event.deltaX) > Math.abs(event.deltaY) && Math.abs(event.deltaX) > 12) {
+    if (reportData?.v23 && Math.abs(event.deltaX) > Math.abs(event.deltaY) && Math.abs(event.deltaX) > 12) {
       event.preventDefault();
-      if (performance.now() - wheelAt > 500) {selectMode(event.deltaX > 0 ? 'combined' : 'static'); wheelAt = performance.now();}
+      if (performance.now() - wheelAt > 500) {stepView(event.deltaX > 0 ? 1 : -1); wheelAt = performance.now();}
     }
   }, {passive:false});
   return { showPortal };

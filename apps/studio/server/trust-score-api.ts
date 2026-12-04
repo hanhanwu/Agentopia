@@ -1,4 +1,4 @@
-import { parseTrustScores } from '../src/trust-scores.ts';
+import { parseTrustScores } from '../src/trust-score-response.ts';
 import { isOpaqueReference, parseChatRequest, parseChatResponse } from '../src/mochi-contract.ts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { loadEnv, type Plugin, type PreviewServer, type ViteDevServer } from 'vite';

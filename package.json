@@ -13,7 +13,8 @@
     "build": "tsc --noEmit && vite build && node scripts/check-public-boundary.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 8678 --strictPort",
     "test": "vitest run",
-    "test:layout": "node scripts/check-layout.mjs"
+    "test:layout": "node scripts/check-layout.mjs",
+    "test:history": "node scripts/check-trust-history.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.5",

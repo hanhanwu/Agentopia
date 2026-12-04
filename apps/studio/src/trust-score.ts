@@ -1,3 +1,4 @@
+import { parseTrustHistory } from './trust-history.ts';
 import { parseV23Display } from './trust-v23.ts';
 import { isOpaqueReference } from './mochi-contract.ts';
 import {
@@ -17,6 +18,8 @@ const invalid = (): never => { throw new Error('The assessment service returned 
 export function parseTrustResponse(payload: unknown): TrustReport {
   if (!record(payload) || payload.schema_version !== TRUST_RESPONSE_SCHEMA || !record(payload.report)) return invalid();
   const report = payload.report;
+  if (report.assessed_at !== undefined && (typeof report.assessed_at !== 'string' || !/^\d{4}-\d{2}-\d{2}T/u.test(report.assessed_at) || !Number.isFinite(Date.parse(report.assessed_at)))) return invalid();
+  const history = report.history === undefined ? undefined : parseTrustHistory(report.history);
   if (report.explanations_status !== undefined && !['pending','complete','unavailable'].includes(String(report.explanations_status))) return invalid();
   if (!record(report.subject) || typeof report.subject.endpoint !== 'string'
       || !isOpaqueReference(report.export_id)
@@ -61,7 +64,7 @@ export function parseTrustResponse(payload: unknown): TrustReport {
       || !Number.isFinite(totalGain) || Math.abs(totalGain - presentation.tips_gain) > 0.05 * (presentation.tips.length + 1) + 1e-8) return invalid();
   const v23 = report.v23 === undefined ? undefined : parseV23Display(report.v23);
   if (report.status === 'unavailable' && v23 && Object.values(v23.modes).some(mode => mode.score_display.score !== null || Object.values(mode.dimensions).some(d => d.score_display.score !== null))) return invalid();
-  return { ...(report.explanations_status === undefined ? {} : {explanations_status:report.explanations_status as TrustReport['explanations_status']}), ...(report.v23 === undefined ? {} : {v23}), export_id: report.export_id, subject: { endpoint: report.subject.endpoint },
+  return { ...(report.assessed_at === undefined ? {} : {assessed_at: report.assessed_at as string}), ...(history ? {history} : {}), ...(report.explanations_status === undefined ? {} : {explanations_status:report.explanations_status as TrustReport['explanations_status']}), ...(report.v23 === undefined ? {} : {v23}), export_id: report.export_id, subject: { endpoint: report.subject.endpoint },
     status: report.status as TrustReport['status'], summary, presentation };
 }
 

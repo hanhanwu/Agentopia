@@ -1,10 +1,11 @@
-type Rule = { selector: string; width?: number; height?: number; centerWhen?: string };
+type Rule = { selector: string; width?: number; fixedWidth?: boolean; height?: number; centerWhen?: string };
 const rules: Rule[] = [
   { selector: '.app-shell .world-frame', width: 600, height: 620 },
   { selector: '.evidence-viewport', width: 620, centerWhen: '[data-intake-evidence]:not([hidden])' },
   { selector: '.publication-tip-content', width: 860 },
   { selector: '.trust-world-frame', width: 500, height: 500 },
-  { selector: '.trust-report__body', width: 500 },
+  { selector: '.trust-report:not([data-view="history"]) .trust-report__body', width: 500 },
+  { selector: '.trust-report[data-view="history"] .trust-report__body', width: 500, fixedWidth: true },
   { selector: '.trust-unavailable' },
   { selector: '.mochi-chat__dimension' },
   { selector: '.portable-steps' },
@@ -43,7 +44,7 @@ export function installContentFitting(root: HTMLElement, onFit?: () => void) {
       const width = viewport.clientWidth - left - parseFloat(css.paddingRight);
       const height = viewport.clientHeight - top - parseFloat(css.paddingBottom);
       if (width <= 0 || height <= 0) continue;
-      stage.style.width = `${Math.max(rule.width ?? 0, width)}px`;
+      stage.style.width = `${rule.fixedWidth ? rule.width : Math.max(rule.width ?? 0, width)}px`;
       stage.style.height = rule.height ? `${Math.max(rule.height, height)}px` : 'auto';
       // Expand former scrollers instead of treating their clipped bounds as the
       // complete content. Decorative masks (e.g. scene backgrounds) stay intact.

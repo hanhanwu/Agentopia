@@ -146,3 +146,9 @@
 
 .mochi-chat__suggestions li { margin-bottom: 12px; }
 .mochi-chat__tips-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+
+/* Approved monthly-history SVG: preserve shell and both existing chart views. */
+.trust-history-chart { display: block; width: 100%; height: auto; overflow: visible; }
+.trust-report[data-view='history'] .trust-score-pagination { margin-top: 0; }
+html:not(.portable-capture) .trust-report[data-view='history'] .trust-report__body { margin-top: -8px; }
+.trust-history-chart g[tabindex='0']:focus-visible { outline: 1px solid #c9efff; outline-offset: 4px; }
