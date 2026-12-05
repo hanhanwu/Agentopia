@@ -2,16 +2,21 @@
 
 ## Scores and evidence
 
-`assessment.toJSON()` returns `{ static, static_plus_dynamic }`. Full validated
-data is available through `assessment.scores`, with each mode also exposed as
-`assessment.static` and `assessment.combined`. Dimension keys are `connection`,
-`interaction` (Capability) and `security`; each has `score` and `dynamic_status`.
-Unavailable scores remain `null`, rather than zero. An overall score requires
-at least two scored dimensions.
+`assessment.toJSON()` returns one key: `{ static_plus_dynamic: score }` when
+any combined dimension has `partial` or `available` dynamic evidence, otherwise
+`{ static: score }`. Selection happens in the shared backend. A measured zero is
+valid and does not trigger fallback. No score remains `null`.
 
-Both modes use the website's hosted scoring backend and V2.3 calculation through
-`POST /api/trust-score/v1/scores`. The SDK does not calculate scores locally or
-generate Reasons, Improvement tips or other LLM interpretation.
+Use `assessment.mode`, `assessment.score` and `assessment.dimensions` for the
+selected result. Full validated data is in `assessment.scores`. Dimension keys
+are `connection`, `interaction` (Capability) and `security`; each has `score` and
+`dynamic_status`. An overall score requires at least two scored dimensions.
+
+Version 0.2.0 uses the single-score response schema `3.0` from
+`POST /api/trust-score/v1/scores`. This replaces the paired `modes` response and
+removes `assessment.static` and `assessment.combined`. The scoring calculation
+remains V2.3. Deploy the matching backend before using this SDK version.
+The SDK does not calculate scores locally or generate Reasons or Improvement tips.
 
 Each assessment collects bounded static evidence and current Connection
 observations. Dynamic Capability and Security use matching retained backend

@@ -1,6 +1,6 @@
 import { renderTrustHistory } from './trust-history-chart.ts';
 import { gaugeColor, renderTrustGauge, renderTrustRadar } from './trust-charts.ts';
-import { TRUST_DIMENSIONS, DIMENSION_LABELS, hasDynamicScores, type TrustDimension, type TrustMode } from './trust-v23.ts';
+import { TRUST_DIMENSIONS, DIMENSION_LABELS, preferredTrustMode, type TrustDimension, type TrustMode } from './trust-v23.ts';
 import { mountMochiChat } from './mochi-chat.ts';
 import './entry-flow.css';
 import {
@@ -85,7 +85,6 @@ export function mountEntryFlow(options: {
   let gaugeFrame = 0;
   let mode: TrustMode = 'static';
   let historySelected = false;
-  let canShowCombined = false;
   let activeDimension: TrustDimension | null = null;
   let reportData: TrustReport | null = null;
   let pending: AbortController | null = null;
@@ -106,7 +105,6 @@ export function mountEntryFlow(options: {
     chat.reset();
     pending?.abort(); pending = null; detailsPending?.abort(); detailsPending = null;
     cancelAnimationFrame(gaugeFrame); mode = 'static'; historySelected = false; delete report.dataset.view; activeDimension = null;
-    canShowCombined = false;
     reportData = null; report.setAttribute('aria-busy', 'false');
     report.replaceChildren();
     report.dataset.state = 'empty';
@@ -123,7 +121,7 @@ export function mountEntryFlow(options: {
     reportData = data;
     const { v23 } = data;
     if (!v23) { showStatus('A score is not available yet. Try checking this endpoint again later.', 'ready'); return; }
-    canShowCombined = hasDynamicScores(v23);
+    mode = preferredTrustMode(v23);
     const selected = v23.modes[mode];
     const view = selected.score_display;
     if (!data.history && view.score === null && TRUST_DIMENSIONS.every(d => selected.dimensions[d].score_display.score === null)) {
@@ -134,7 +132,7 @@ export function mountEntryFlow(options: {
     report.dataset.state = 'ready';
     report.dataset.view = historySelected ? 'history' : mode;
     const tabs = `<div class="trust-score-pagination" role="tablist" aria-label="Trust score views">${availableViews().map(value =>
-      `<button type="button" role="tab" data-mode="${value}" aria-label="${value === 'history' ? 'Monthly trust scores' : value === 'static' ? 'Static scores' : 'Static + Dynamic scores'}" aria-selected="${value === currentView()}" tabindex="${value === currentView() ? 0 : -1}"><span></span></button>`).join('')}</div>`;
+      `<button type="button" role="tab" data-mode="${value}" aria-label="${value === 'history' ? 'Monthly trust scores' : 'Current trust score'}" aria-selected="${value === currentView()}" tabindex="${value === currentView() ? 0 : -1}"><span></span></button>`).join('')}</div>`;
     const history = data.history ?? {version: '2.3' as const, through: new Date().toISOString().slice(0,7), points: []};
     report.innerHTML = `
       <div class="trust-score-mode" role="status">${historySelected ? 'Monthly trust scores' : `Static${mode === 'combined' ? ' + <span>Dynamic</span>' : ''}`}</div>
@@ -246,14 +244,13 @@ export function mountEntryFlow(options: {
     const element = opener ?? report.querySelector<SVGGElement>(`[data-dimension="${activeDimension}"]`)!;
     chat.showDimension(element, DIMENSION_LABELS[activeDimension], mode === 'static' ? 'Static' : 'Static + Dynamic', reportData.v23.modes[mode].dimensions[activeDimension], !opener);
   }
-  type ScoreView = TrustMode | 'history';
-  function availableViews(): ScoreView[] { return canShowCombined ? ['static', 'combined', 'history'] : ['static', 'history']; }
-  function currentView(): ScoreView { return historySelected ? 'history' : mode; }
+  type ScoreView = 'score' | 'history';
+  function availableViews(): ScoreView[] { return ['score', 'history']; }
+  function currentView(): ScoreView { return historySelected ? 'history' : 'score'; }
   function selectMode(next: ScoreView, focus = false) {
     if (!reportData || !availableViews().includes(next) || currentView() === next) return;
     historySelected = next === 'history';
-    if (!historySelected) { mode = next as TrustMode; chat.modeChanged(); }
-    else { activeDimension = null; chat.clearDimension(); }
+    if (historySelected) { activeDimension = null; chat.clearDimension(); }
     renderReport(reportData);
     if (focus) report.querySelector<HTMLButtonElement>(`[data-mode="${next}"]`)!.focus({preventScroll:true});
   }
@@ -274,7 +271,7 @@ export function mountEntryFlow(options: {
     const target = event.target as Element;
     if (target.closest('[role="tablist"]') && ['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) {
       event.preventDefault();
-      if (event.key === 'Home') selectMode('static', true);
+      if (event.key === 'Home') selectMode('score', true);
       else if (event.key === 'End') selectMode('history', true);
       else stepView(event.key === 'ArrowRight' ? 1 : -1, true, true);
     }

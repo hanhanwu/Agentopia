@@ -174,9 +174,9 @@ try {
     await page.waitForFunction(() => document.querySelector('.trust-report')?.getAttribute('aria-busy') === 'true');
     assessment = 'success'; releaseAssessment();
     await page.locator('.trust-score-gauge').waitFor({ state: 'visible' });
-    await check('trust result', ['.trust-score-gauge', '.trust-radar', '[data-mode="combined"]']);
-    for (const mode of ['static', 'combined']) {
-      await page.locator(`[data-mode="${mode}"]`).click();
+    await check('trust result', ['.trust-score-gauge', '.trust-radar', '[data-mode="score"]']);
+    {
+      const mode = 'combined';
       for (const dimension of ['connection', 'interaction', 'security']) {
         await page.locator(`[data-dimension="${dimension}"]`).click();
         await check(`Mochi ${mode} ${dimension}`, ['.mochi-chat__header', '.mochi-chat__composer', '.mochi-chat__dimension', '.trust-radar']);
@@ -202,7 +202,7 @@ try {
         assert.equal(await page.locator('.trust-score-gauge').count(), 0, 'Do not show an empty score gauge');
         assert(!(await page.locator('.trust-report').innerText()).includes('assessment service'), 'Do not surface service diagnostics');
       }
-      if (state === 'static') assert.equal(await page.locator('[data-mode]').count(), 0, 'Hide the combined switch without dynamic evidence');
+      if (state === 'static') { assert.equal(await page.locator('[data-mode]').count(), 2); assert.equal(await page.locator('.trust-score-mode').textContent(), 'Static'); }
       if (state === 'limited') {
         assert.equal(await page.locator('.trust-score-gauge').count(), 0, 'Show dimension data without an overall gauge when only one dimension is assessed');
         assert(!(await page.locator('.trust-report').innerText()).includes('Limited checks'));
@@ -210,7 +210,7 @@ try {
         await check('limited static evidence', ['.trust-radar']);
       }
       if (state === 'partial-dynamic') {
-        await page.locator('[data-mode="combined"]').click();
+        await page.locator('[data-mode="score"]').click();
         assert.equal(await page.locator('.trust-evidence-note').count(), 0);
         await check('partial dynamic score', ['.trust-score-gauge', '.trust-radar']);
       }

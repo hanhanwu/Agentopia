@@ -121,9 +121,5 @@ export function mountMochiChat(options: { layout: HTMLElement; panel: HTMLElemen
     dimensionCard.hidden = false;
     if (!refresh) input.focus({preventScroll:true});
   }
-  function modeChanged() {
-    pending?.abort(); pending = null; session = null; messages.replaceChildren(); status.hidden = true; update();
-    if (!panel.hidden) void exchange();
-  }
-  update(); return {toggle, reset, showDimension, clearDimension, modeChanged};
+  update(); return {toggle, reset, showDimension, clearDimension};
 }

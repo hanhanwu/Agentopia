@@ -35,7 +35,7 @@ html:not(.portable-capture) .trust-screen .inspector-panel { height: 100%; min-h
 html:not(.portable-capture) .trust-world-frame { min-height: 0; }
 html:not(.portable-capture) .trust-report { display: flex; flex: 1; min-height: 0; flex-direction: column; }
 html:not(.portable-capture) .trust-score-mode { position: static; flex-shrink: 0; min-height: 24px; text-align: right; }
-html:not(.portable-capture) .trust-report__body { flex: 1; min-height: 0; left: auto; width: 100%; margin: 0; transform: none; }
+html:not(.portable-capture) .trust-report__body { flex: 1; min-height: 0; left: auto; width: 100%; margin: -8px 0 0; transform: none; }
 html:not(.portable-capture) .trust-report__body > .fit-stage > * { flex-shrink: 0; }
 html:not(.portable-capture) .trust-unavailable { flex: 1; min-height: 0; padding-top: 12px; }
 .mochi-chat__dimension { flex: 0 1 46%; max-height: none; min-height: 0; overflow: clip; }

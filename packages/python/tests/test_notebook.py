@@ -50,8 +50,8 @@ class NotebookTests(unittest.IsolatedAsyncioTestCase):
                 awaited = eval(compiled, namespace)
                 if awaited is not None:
                     await awaited
-        self.assertEqual(namespace["result"].to_dict(), {"static": 70, "static_plus_dynamic": 70})
-        self.assertEqual(display.call_args_list[0].args[0], {"static": 70, "static_plus_dynamic": 70})
+        self.assertEqual(namespace["result"].to_dict(), {"static": 70})
+        self.assertEqual(display.call_args_list[0].args[0], {"static": 70})
         self.assertEqual(display.call_count, len(namespace["endpoints"]) + 1)
         self.assertEqual(len(calls), len(namespace["endpoints"]) + 1)
         self.assertEqual(len(namespace['results']), 7)

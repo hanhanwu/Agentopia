@@ -11,7 +11,6 @@ from urllib.parse import urlsplit
 
 import httpx
 
-_MODES = ("static", "combined")
 _DIMENSIONS = ("connection", "interaction", "security")
 _DYNAMIC = {"not_selected", "static_only", "unavailable", "partial", "available"}
 _MAX_RESPONSE = 512 * 1024
@@ -53,7 +52,7 @@ def _url(value: str, *, endpoint: bool = False) -> str:
 
 @dataclass(repr=False)
 class Assessment:
-    """Two overall trust scores by default; full validated data stays in scores.
+    """One backend-selected trust score; full validated data stays in scores.
 
     `combined` means Static + Dynamic using available retained evidence, not new
     tool execution. `interaction` is the wire name for Capability. Missing scores
@@ -63,15 +62,19 @@ class Assessment:
     scores: dict[str, Any]
 
     @property
-    def static(self) -> dict[str, Any]:
-        return self.scores["modes"]["static"]
+    def mode(self) -> str:
+        return self.scores["mode"]
 
     @property
-    def combined(self) -> dict[str, Any]:
-        return self.scores["modes"]["combined"]
+    def score(self) -> float | int | None:
+        return self.scores["score"]
+
+    @property
+    def dimensions(self) -> dict[str, Any]:
+        return self.scores["dimensions"]
 
     def to_dict(self) -> dict[str, float | int | None]:
-        return {"static": self.static["score"], "static_plus_dynamic": self.combined["score"]}
+        return {"static_plus_dynamic" if self.mode == "combined" else "static": self.score}
 
     def __repr__(self) -> str:
         return f"Assessment({self.to_dict()!r})"
@@ -81,7 +84,7 @@ def _validate(value: Any, endpoint: str) -> dict[str, Any]:
     def invalid() -> None:
         raise AgentopiaError("The service returned an invalid score response.")
 
-    if (not isinstance(value, dict) or value.get("schema_version") != "2.0"
+    if (not isinstance(value, dict) or value.get("schema_version") != "3.0"
             or value.get("scoring_version") != "2.3" or value.get("subject") != {"endpoint": endpoint}
             or value.get("dynamic_evidence_source") != "retained"):
         invalid()
@@ -102,24 +105,26 @@ def _validate(value: Any, endpoint: str) -> dict[str, Any]:
             invalid()
         return v
 
-    modes: dict[str, Any] = {}
     try:
-        for name in _MODES:
-            source = value["modes"][name]
-            dimensions = {}
-            for key in _DIMENSIONS:
-                d = source["dimensions"][key]
-                if d["dynamic_status"] not in _DYNAMIC:
-                    invalid()
-                dimensions[key] = {"score": score(d["score"]), "dynamic_status": d["dynamic_status"]}
-            overall = score(source["score"])
-            if overall is not None and sum(d["score"] is not None for d in dimensions.values()) < 2:
+        mode = value["mode"]
+        if mode not in ("static", "combined"):
+            invalid()
+        dimensions = {}
+        for key in _DIMENSIONS:
+            d = value["dimensions"][key]
+            if d["dynamic_status"] not in _DYNAMIC:
                 invalid()
-            modes[name] = {"score": overall, "dimensions": dimensions}
+            dimensions[key] = {"score": score(d["score"]), "dynamic_status": d["dynamic_status"]}
+        overall = score(value["score"])
+        dynamic = any(d["dynamic_status"] in ("partial", "available") for d in dimensions.values())
+        if ((overall is not None and sum(d["score"] is not None for d in dimensions.values()) < 2)
+                or (mode == "combined") != dynamic):
+            invalid()
     except (KeyError, TypeError):
         invalid()
-    return {"schema_version": "2.0", "scoring_version": "2.3", "subject": {"endpoint": endpoint},
-            "assessed_at": timestamp, "dynamic_evidence_source": "retained", "modes": modes}
+    return {"schema_version": "3.0", "scoring_version": "2.3", "subject": {"endpoint": endpoint},
+            "assessed_at": timestamp, "dynamic_evidence_source": "retained", "mode": mode,
+            "score": overall, "dimensions": dimensions}
 
 
 def _retry_after(value: str | None) -> float | None:
@@ -166,7 +171,7 @@ class AsyncAgentopia:
         await self._http.aclose()
 
     async def assess(self, endpoint: str) -> Assessment:
-        """Collect once and return both score modes.
+        """Collect once and return the backend-selected score.
 
         No automatic retries: timeouts may mean collection already started. A 429
         exposes retry_after for the caller's retry policy. Cancellation propagates.

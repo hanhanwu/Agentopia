@@ -10,6 +10,10 @@ export type V23Display = {version: '2.3'; saved_static_date?: string; modes: Rec
 export function hasDynamicScores(display: V23Display): boolean {
   return TRUST_DIMENSIONS.some(d => ['partial', 'available'].includes(display.modes.combined.dimensions[d].dynamic_status));
 }
+/** One public display mode; a measured zero still counts as available evidence. */
+export function preferredTrustMode(display: V23Display): TrustMode {
+  return hasDynamicScores(display) ? 'combined' : 'static';
+}
 const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const invalid = (): never => {throw new Error('The assessment service returned an invalid V2.3 display.');};
 function display(v: unknown): ScoreDisplay {

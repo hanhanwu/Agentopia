@@ -1,14 +1,14 @@
 import { parseArgs } from 'node:util';
 import { fetchTrustReport, watchTrustExplanations, resolveTrustInput, type TrustReport } from '../../../apps/studio/src/trust-score.ts';
 import { TRUST_API, TRUST_RESPONSE_SCHEMA } from '../../../apps/studio/src/trust-contract.ts';
-import { DIMENSION_LABELS, TRUST_DIMENSIONS, hasDynamicScores, type ScoreDisplay, type TrustMode } from '../../../apps/studio/src/trust-v23.ts';
+import { DIMENSION_LABELS, TRUST_DIMENSIONS, preferredTrustMode, type ScoreDisplay, type TrustMode } from '../../../apps/studio/src/trust-v23.ts';
 import { defaultPDFFilename, savePDF, type SavePDF } from './save-pdf.ts';
 
 export const WEBSITE = 'https://agentopia.hanhanwu.com';
 export const HELP = `Usage: agentopia <https-mcp-endpoint> [--output report.pdf | --text | --json]
 
 Get Trust, Connection, Capability and Security scores, reasons and improvement tips.
-Shows Static first, and Static + Dynamic automatically when evidence is available.
+Shows Static + Dynamic when evidence is available, otherwise Static.
 Saves a PDF with scores, reasons and improvement tips in the current directory.
 
   -o, --output <path>  Choose a PDF filename (existing files are never overwritten)
@@ -25,7 +25,7 @@ const score = (display: ScoreDisplay) => display.score === null ? 'Unavailable' 
 const label = (mode: TrustMode) => mode === 'static' ? 'Static' : 'Static + Dynamic';
 
 export function displayedModes(report: TrustReport): TrustMode[] {
-  return report.v23 && hasDynamicScores(report.v23) ? ['static', 'combined'] : ['static'];
+  return [report.v23 ? preferredTrustMode(report.v23) : 'static'];
 }
 
 export function renderScores(report: TrustReport): string {

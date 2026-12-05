@@ -18,7 +18,7 @@
 
 ## Python SDK Guidance
 
-Get Static and Static + Dynamic scores with Python 3.10 or later. No LLM credentials are required:
+Get one trust score (Static + Dynamic when available, otherwise Static) with Python 3.10 or later. No LLM credentials are required:
 
 ```bash
 python -m pip install agentopia-trust-sdk
@@ -30,7 +30,7 @@ python -m pip install agentopia-trust-sdk
 
 ## TypeScript SDK
 
-Get Static and Static + Dynamic scores with TypeScript or JavaScript on Node.js
+Get one trust score (Static + Dynamic when available, otherwise Static) with TypeScript or JavaScript on Node.js
 22.12 or later. The SDK uses ESM imports. No LLM credentials are required:
 
 ```bash

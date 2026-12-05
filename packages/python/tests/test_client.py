@@ -1,5 +1,4 @@
 import asyncio
-import copy
 import json
 import unittest
 from unittest.mock import AsyncMock
@@ -16,12 +15,25 @@ SECRET = "caller-secret-key"
 def payload():
     dimension = {"score": 70, "dynamic_status": "unavailable"}
     mode = {"score": 70, "dimensions": {d: dict(dimension) for d in ("connection", "interaction", "security")}}
-    return {"schema_version": "2.0", "scoring_version": "2.3", "subject": {"endpoint": ENDPOINT},
+    return {"schema_version": "3.0", "scoring_version": "2.3", "subject": {"endpoint": ENDPOINT},
             "assessed_at": "2026-11-30T12:00:00.000Z", "dynamic_evidence_source": "retained",
-            "modes": {"static": copy.deepcopy(mode), "combined": copy.deepcopy(mode)}}
+            "mode": "static", **mode}
 
 
 class SDKTests(unittest.IsolatedAsyncioTestCase):
+    async def test_only_backend_selected_combined_score_including_zero_and_null(self):
+        for score in (0, 71.8, None):
+            data = payload()
+            data.update(mode="combined", score=score)
+            data["dimensions"]["connection"]["dynamic_status"] = "partial"
+            async with AsyncAgentopia(transport=httpx.MockTransport(lambda _: httpx.Response(200, json=data))) as client:
+                result = await client.assess(ENDPOINT)
+            self.assertEqual(result.mode, "combined")
+            self.assertEqual(result.score, score)
+            self.assertEqual(result.to_dict(), {"static_plus_dynamic": score})
+            self.assertFalse(hasattr(result, "static"))
+            self.assertNotIn("modes", result.scores)
+
     async def test_assessment_uses_score_route_and_preserves_numeric_scores(self):
         calls = []
 
@@ -36,8 +48,8 @@ class SDKTests(unittest.IsolatedAsyncioTestCase):
             result = await client.assess(ENDPOINT)
         self.assertEqual(len(calls), 1)
         self.assertEqual(result.scores, payload())
-        self.assertEqual(result.to_dict(), {"static": 70, "static_plus_dynamic": 70})
-        self.assertEqual(repr(result), "Assessment({'static': 70, 'static_plus_dynamic': 70})")
+        self.assertEqual(result.to_dict(), {"static": 70})
+        self.assertEqual(repr(result), "Assessment({'static': 70})")
 
     def test_configuration_validation(self):
         for timeout in (0, -1, float("inf"), float("nan")):
@@ -89,19 +101,18 @@ class SDKTests(unittest.IsolatedAsyncioTestCase):
             task.cancel()
             with self.assertRaises(asyncio.CancelledError):
                 await task
-            self.assertEqual((await client.assess(ENDPOINT)).static["score"], 70)
+            self.assertEqual((await client.assess(ENDPOINT)).score, 70)
 
     async def test_unknown_fields_stripped_and_null_scores_preserved(self):
         data = payload()
         data["private"] = SECRET
-        for mode in data["modes"].values():
-            mode["score"] = None
-            mode["dimensions"]["security"]["score"] = None
-            mode["dimensions"]["connection"]["private"] = SECRET
+        data["score"] = None
+        data["dimensions"]["security"]["score"] = None
+        data["dimensions"]["connection"]["private"] = SECRET
         async with AsyncAgentopia(transport=httpx.MockTransport(lambda _: httpx.Response(200, json=data))) as client:
             result = await client.assess(ENDPOINT)
-        self.assertIsNone(result.static["score"])
-        self.assertIsNone(result.combined["dimensions"]["security"]["score"])
+        self.assertIsNone(result.score)
+        self.assertIsNone(result.dimensions["security"]["score"])
         self.assertNotIn(SECRET, json.dumps(result.to_dict()))
 
     async def test_invalid_scores_versions_identity_and_dates_rejected(self):
@@ -116,9 +127,9 @@ class SDKTests(unittest.IsolatedAsyncioTestCase):
             change(["subject", "endpoint"], "https://other.example/mcp"),
             change(["schema_version"], "old"), change(["scoring_version"], "old"),
             change(["assessed_at"], "yesterday"), change(["assessed_at"], "2026-11-30T12:00:00"),
-            change(["modes", "static", "score"], True),
-            change(["modes", "static", "score"], 101),
-            change(["modes", "combined", "dimensions", "security", "dynamic_status"], "invented"),
+            change(["score"], True),
+            change(["score"], 101),
+            change(["dimensions", "security", "dynamic_status"], "invented"),
         ]
         for data in cases:
             async with AsyncAgentopia(transport=httpx.MockTransport(lambda _: httpx.Response(200, json=data))) as client:

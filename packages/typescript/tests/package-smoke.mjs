@@ -15,17 +15,15 @@ assert.equal(pkg.name, 'agentopia-trust-sdk');
 assert.equal(Object.keys(pkg.dependencies ?? {}).length, 0);
 const source = `import { Agentopia, AgentopiaError, RateLimitError, type TrustScores } from 'agentopia-trust-sdk';
 const fixture: TrustScores = {
-  schema_version: '2.0', scoring_version: '2.3', subject: { endpoint: 'https://example.com/mcp' },
+  schema_version: '3.0', scoring_version: '2.3', subject: { endpoint: 'https://example.com/mcp' },
   assessed_at: '2026-12-02T12:00:00Z', dynamic_evidence_source: 'retained',
-  modes: {
-    static: { score: 70, dimensions: { connection: { score: 70, dynamic_status: 'not_selected' }, interaction: { score: 70, dynamic_status: 'not_selected' }, security: { score: null, dynamic_status: 'not_selected' } } },
-    combined: { score: 80, dimensions: { connection: { score: 80, dynamic_status: 'available' }, interaction: { score: 80, dynamic_status: 'static_only' }, security: { score: null, dynamic_status: 'unavailable' } } },
-  },
+  mode: 'combined', score: 80,
+  dimensions: { connection: { score: 80, dynamic_status: 'available' }, interaction: { score: 80, dynamic_status: 'static_only' }, security: { score: null, dynamic_status: 'unavailable' } },
 };
 const client = new Agentopia({ fetch: async () => Response.json(fixture) });
 const result = await client.assess('https://example.com/mcp');
-const score: number | null = result.static.score;
-if (score !== 70 || result.combined.score !== 80 || result.combined.dimensions.security.score !== null) throw new Error('Invalid artifact result');
+const score: number | null = result.score;
+if (score !== 80 || result.mode !== 'combined' || result.dimensions.security.score !== null) throw new Error('Invalid artifact result');
 if (!(new RateLimitError(3) instanceof AgentopiaError)) throw new Error('Invalid error exports');
 console.log(JSON.stringify(result));
 `;
@@ -35,5 +33,5 @@ const compiler = fileURLToPath(new URL('../../../node_modules/typescript/bin/tsc
 // exclusively from this clean consumer's installed tarball.
 execFileSync(process.execPath, [compiler, '--strict', '--module', 'NodeNext', '--target', 'ES2022', '--outDir', 'out', 'smoke.ts'], { cwd: directory, stdio: 'inherit' });
 const output = execFileSync(process.execPath, ['out/smoke.js'], { cwd: directory, encoding: 'utf8' });
-assert.deepEqual(JSON.parse(output), { static: 70, static_plus_dynamic: 80 });
+assert.deepEqual(JSON.parse(output), { static_plus_dynamic: 80 });
 console.log(`Tarball JavaScript and TypeScript imports passed: ${directory}`);

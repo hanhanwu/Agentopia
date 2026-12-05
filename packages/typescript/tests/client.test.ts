@@ -7,26 +7,38 @@ const response = (data: unknown = scoreFixture()) => Response.json(data);
 const clientWith = (fetcher: typeof fetch) => new Agentopia({ fetch: fetcher });
 
 describe('TypeScript SDK', () => {
-  it('submits once to the score-only route and returns both numeric modes', async () => {
+  it('submits once to the score-only route and returns one selected score', async () => {
     const fetcher = vi.fn<typeof fetch>(async () => response());
     const assessment = await clientWith(fetcher).assess(endpoint);
     expect(fetcher).toHaveBeenCalledExactlyOnceWith('https://agentopia.hanhanwu.com/api/trust-score/v1/scores', expect.objectContaining({
       method: 'POST', body: JSON.stringify({ type: 'mcp', identifier: endpoint }), redirect: 'error', credentials: 'omit',
     }));
     expect(assessment.scores).toEqual(scoreFixture());
-    expect(assessment.toJSON()).toEqual({ static: 60, static_plus_dynamic: 60 });
+    expect(assessment.toJSON()).toEqual({ static: 60 });
     expect(JSON.parse(JSON.stringify(assessment))).toEqual(assessment.toJSON());
   });
 
   it('preserves nulls and strips unknown data using the shared contract', async () => {
     const data = scoreFixture();
     Object.assign(data, { private: 'SECRET' });
-    Object.assign(data.modes.static, { score: null });
-    Object.assign(data.modes.combined.dimensions.security, { score: null, private: 'SECRET' });
+    Object.assign(data, { score: null });
+    Object.assign(data.dimensions.security, { score: null, private: 'SECRET' });
     const assessment = await clientWith(async () => response(data)).assess(endpoint);
-    expect(assessment.static.score).toBeNull();
-    expect(assessment.combined.dimensions.security.score).toBeNull();
+    expect(assessment.score).toBeNull();
+    expect(assessment.dimensions.security.score).toBeNull();
     expect(JSON.stringify(assessment.scores)).not.toContain('SECRET');
+  });
+
+  it.each([0, 71.8, null])('returns only the combined score %s selected by the backend', async score => {
+    const data = scoreFixture();
+    data.mode = 'combined'; Object.assign(data, {score});
+    data.dimensions.connection.dynamic_status = 'partial';
+    const result = await clientWith(async () => response(data)).assess(endpoint);
+    expect(result.mode).toBe('combined');
+    expect(result.score).toBe(score);
+    expect(result.toJSON()).toEqual({static_plus_dynamic: score});
+    expect(result).not.toHaveProperty('static');
+    expect(result.scores).not.toHaveProperty('modes');
   });
 
   it('rejects invalid response identities, versions, timestamps, scores and evidence states', async () => {
@@ -35,12 +47,12 @@ describe('TypeScript SDK', () => {
       (d: ReturnType<typeof scoreFixture>) => { d.schema_version = 'old'; },
       (d: ReturnType<typeof scoreFixture>) => { d.scoring_version = 'old'; },
       (d: ReturnType<typeof scoreFixture>) => { d.assessed_at = 'yesterday'; },
-      (d: ReturnType<typeof scoreFixture>) => { Object.assign(d.modes.static, { score: true }); },
-      (d: ReturnType<typeof scoreFixture>) => { d.modes.static.score = 101; },
-      (d: ReturnType<typeof scoreFixture>) => { d.modes.static.dimensions.connection.dynamic_status = 'invented'; },
+      (d: ReturnType<typeof scoreFixture>) => { Object.assign(d, { score: true }); },
+      (d: ReturnType<typeof scoreFixture>) => { d.score = 101; },
+      (d: ReturnType<typeof scoreFixture>) => { d.dimensions.connection.dynamic_status = 'invented'; },
       (d: ReturnType<typeof scoreFixture>) => {
-        Object.assign(d.modes.static.dimensions.connection, { score: null });
-        Object.assign(d.modes.static.dimensions.security, { score: null });
+        Object.assign(d.dimensions.connection, { score: null });
+        Object.assign(d.dimensions.security, { score: null });
       },
     ];
     for (const mutate of cases) {
@@ -109,7 +121,7 @@ describe('TypeScript SDK', () => {
       c.close();
     } });
     const result = await clientWith(async () => new Response(stream, { headers: { 'Content-Type': 'application/json; charset=utf-8' } })).assess(endpoint);
-    expect(result.static.score).toBe(60);
+    expect(result.score).toBe(60);
   });
 
   it('rejects redirects, HTTP failures, non-JSON and invalid JSON without exposing bodies', async () => {
@@ -139,7 +151,7 @@ describe('TypeScript SDK', () => {
     const client = new Agentopia({ fetch: fetcher, timeoutMs: 20, maxConcurrency: 1 });
     await expect(client.assess(endpoint)).rejects.toThrow('timed out');
     expect(cancel).toHaveBeenCalledTimes(1); expect(stream.locked).toBe(false);
-    expect((await client.assess(endpoint)).static.score).toBe(60);
+    expect((await client.assess(endpoint)).score).toBe(60);
   });
 
   it('bounds concurrency and removes cancelled queued requests', async () => {
@@ -167,7 +179,7 @@ describe('TypeScript SDK', () => {
     const work = client.assess(endpoint, { signal: controller.signal });
     await Promise.resolve(); controller.abort('SECRET');
     await expect(work).rejects.toMatchObject({ name: 'AbortError' });
-    expect((await client.assess(endpoint)).static.score).toBe(60);
+    expect((await client.assess(endpoint)).score).toBe(60);
     await expect(client.assess(endpoint, { signal: AbortSignal.abort() })).rejects.toMatchObject({ name: 'AbortError' });
     expect(fetcher).toHaveBeenCalledTimes(2);
   });

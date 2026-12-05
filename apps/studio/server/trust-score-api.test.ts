@@ -20,7 +20,7 @@ const response = (res:ResponseBuffer)=>res as unknown as ServerResponse;
 describe('assessment API boundary',()=>{
   it('forwards score-only requests without LLM configuration or explanation flags and validates identity', async () => {
     const data = scoreFixture();
-    Object.assign(data.modes.static.dimensions.connection, { private: 'PRIVATE_SENTINEL' });
+    Object.assign(data.dimensions.connection, { private: 'PRIVATE_SENTINEL' });
     const fetcher = vi.fn<typeof fetch>(async () => Response.json(data));
     const handler = createTrustScoreHandler({ url: 'http://localhost:9000' }, fetcher);
     const res = new ResponseBuffer();

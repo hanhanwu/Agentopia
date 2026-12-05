@@ -24,10 +24,11 @@ export class RateLimitError extends AgentopiaError {
 
 export class Assessment {
   constructor(readonly scores: TrustScores) {}
-  get static(): TrustScores['modes']['static'] { return this.scores.modes.static; }
-  get combined(): TrustScores['modes']['combined'] { return this.scores.modes.combined; }
-  toJSON(): { static: number | null; static_plus_dynamic: number | null } {
-    return { static: this.static.score, static_plus_dynamic: this.combined.score };
+  get mode(): TrustScores['mode'] { return this.scores.mode; }
+  get score(): number | null { return this.scores.score; }
+  get dimensions(): TrustScores['dimensions'] { return this.scores.dimensions; }
+  toJSON(): { static: number | null } | { static_plus_dynamic: number | null } {
+    return this.mode === 'combined' ? { static_plus_dynamic: this.score } : { static: this.score };
   }
 }
 
@@ -104,7 +105,7 @@ export class Agentopia {
     if (next) next(); else this.active--;
   }
 
-  /** One assessment returns both modes; null scores remain null. */
+  /** One assessment returns the backend-selected score; null scores remain null. */
   async assess(endpoint: string, options: { signal?: AbortSignal } = {}): Promise<Assessment> {
     endpoint = url(endpoint, true);
     await this.acquire(options.signal);

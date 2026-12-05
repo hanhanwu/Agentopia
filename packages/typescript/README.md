@@ -1,8 +1,8 @@
 # Agentopia Trust SDK
 
 Async TypeScript and JavaScript client for Agentopia's hosted MCP trust scores.
-One assessment returns **Static** and **Static + Dynamic** scores. Requires
-Node.js 22.12 or later and internet access. No API key or LLM credentials are needed.
+One assessment returns **Static + Dynamic** when dynamic evidence is available,
+otherwise **Static**. Requires Node.js 22.12 or later and internet access. No API key or LLM credentials are needed.
 
 ## Install
 
@@ -34,27 +34,20 @@ console.log(JSON.stringify({
 }, null, 2));
 ```
 
-Output captured from the packaged SDK on December 2, 2026 (Pacific time):
+Example output (illustrative):
 
 ```json
 {
   "endpoint": "https://api.ssearch.cc/mcp",
   "assessed_at": "2026-12-03T06:12:54.274Z",
-  "static": 75.5,
   "static_plus_dynamic": 73.1
 }
 ```
 
-These are saved assessment results. Running the code again can return different
-scores or unavailable values as endpoint behavior and backend evidence change.
-The UTC timestamp identifies the assessment; it does not establish retained test
-freshness.
-
-To pass an endpoint on the command line, run:
-
-```bash
-node node_modules/agentopia-trust-sdk/examples/trust-scores.mjs https://api.ssearch.cc/mcp
-```
+The backend selects one score. Partial dynamic evidence is sufficient; zero is a
+valid score. `assessment.mode` is `combined` or `static`, `assessment.score` is the
+selected value, and `assessment.dimensions` contains its dimension scores.
+Static fallback serializes as `{ "static": 75.5 }`. Unavailable values stay `null`.
 
 ## Multiple endpoints
 

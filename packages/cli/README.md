@@ -17,12 +17,9 @@ hostname, timestamp and a random suffix. Existing files are never overwritten.
 Choose a path with `--output report.pdf` or `-o report.pdf`.
 
 The PDF uses the website's dark style, arch Trust Score and dimension radar, with
-the Agentopia logo on every page. Static appears on the left, with Static + Dynamic
-on the right when available; Static alone is centered. Reasons and Improvement
-tips sit below each radar, with the current dimension score beside each card title.
-Static + Dynamic scores and guidance are included
-automatically when the website's response indicates available or partial dynamic
-evidence in any dimension. There is no mode option. Missing scores remain
+the Agentopia logo on every page. The report centers one score: Static + Dynamic
+when any dimension has partial or available dynamic evidence, otherwise Static. Reasons and Improvement tips
+use that selected score mode. There is no mode option. Missing scores remain
 Unavailable; an overall score requires at least two scored dimensions.
 Reasons explain findings directly; no blocked label is displayed. Missing
 evidence is described separately and never treated as a score of zero.
@@ -41,7 +38,7 @@ npx @agentopia/cli https://example.com/mcp --json > assessment.json
 
 `--json` creates no PDF. JSON stdout contains one object with `schema_version`, `displayed_modes`, and the
 validated website `report`. The report preserves both API mode projections;
-`displayed_modes` identifies which have evidence to display. Progress and warnings
+`displayed_modes` contains only the automatically selected mode. Progress and warnings
 go to stderr. Exit code 0 means a valid report was returned, including reports
 with unavailable evidence or explanations; 1 means input, assessment, or requested PDF failure;
 130 means cancellation. Scores are snapshots, not monitoring.

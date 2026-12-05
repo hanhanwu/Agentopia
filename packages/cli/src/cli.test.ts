@@ -55,7 +55,7 @@ describe('terminal assessment', () => {
     await work;
     expect(io.out).toHaveBeenCalledTimes(1);
     const result = JSON.parse(io.out.mock.calls[0][0]);
-    expect(result.displayed_modes).toEqual(['static', 'combined']);
+    expect(result.displayed_modes).toEqual(['combined']);
     expect(result.report).toEqual(parseTrustResponse(finished));
     expect(io.out.mock.calls[0][0]).not.toContain('PRIVATE_SENTINEL');
     expect(fetcher).toHaveBeenCalledTimes(2);
