@@ -5,7 +5,7 @@
 
 ### Trust Score for MCP Servers and Agents 💎
 
-![Trust Score](demo/trust-score-v2.3.gif)
+![Trust Score](demo/trust-score-v2.3.1.gif)
 
 ### Peek Behind the Scenes of AI Agents 🐙
 
