@@ -33,5 +33,5 @@ const compiler = fileURLToPath(new URL('../../../node_modules/typescript/bin/tsc
 // exclusively from this clean consumer's installed tarball.
 execFileSync(process.execPath, [compiler, '--strict', '--module', 'NodeNext', '--target', 'ES2022', '--outDir', 'out', 'smoke.ts'], { cwd: directory, stdio: 'inherit' });
 const output = execFileSync(process.execPath, ['out/smoke.js'], { cwd: directory, encoding: 'utf8' });
-assert.deepEqual(JSON.parse(output), { static_plus_dynamic: 80 });
+assert.deepEqual(JSON.parse(output), { trust_score: 80 });
 console.log(`Tarball JavaScript and TypeScript imports passed: ${directory}`);

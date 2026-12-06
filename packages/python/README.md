@@ -23,8 +23,8 @@ python -m pip install "agentopia-trust-sdk[notebook]"
 See [trust_scores.ipynb](https://github.com/hanhanwu/Agentopia/blob/main/packages/python/examples/trust_scores.ipynb) for examples of getting scores
 for one endpoint or multiple endpoints concurrently.
 
-`result.to_dict()` returns one key: `{"static_plus_dynamic": 73.1}` or
-`{"static": 75.5}` (illustrative values). `result.mode`, `result.score` and
+`result.to_dict()` always returns one key: `{"trust_score": 73.1}` (illustrative).
+`result.mode`, `result.score` and
 `result.dimensions` expose the backend-selected result; `result.scores` includes
 its validated metadata. Zero is valid; unavailable scores remain `None`.
 

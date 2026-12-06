@@ -30,7 +30,7 @@ class SDKTests(unittest.IsolatedAsyncioTestCase):
                 result = await client.assess(ENDPOINT)
             self.assertEqual(result.mode, "combined")
             self.assertEqual(result.score, score)
-            self.assertEqual(result.to_dict(), {"static_plus_dynamic": score})
+            self.assertEqual(result.to_dict(), {"trust_score": score})
             self.assertFalse(hasattr(result, "static"))
             self.assertNotIn("modes", result.scores)
 
@@ -48,8 +48,8 @@ class SDKTests(unittest.IsolatedAsyncioTestCase):
             result = await client.assess(ENDPOINT)
         self.assertEqual(len(calls), 1)
         self.assertEqual(result.scores, payload())
-        self.assertEqual(result.to_dict(), {"static": 70})
-        self.assertEqual(repr(result), "Assessment({'static': 70})")
+        self.assertEqual(result.to_dict(), {"trust_score": 70})
+        self.assertEqual(repr(result), "Assessment({'trust_score': 70})")
 
     def test_configuration_validation(self):
         for timeout in (0, -1, float("inf"), float("nan")):

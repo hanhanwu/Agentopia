@@ -14,7 +14,7 @@ describe('TypeScript SDK', () => {
       method: 'POST', body: JSON.stringify({ type: 'mcp', identifier: endpoint }), redirect: 'error', credentials: 'omit',
     }));
     expect(assessment.scores).toEqual(scoreFixture());
-    expect(assessment.toJSON()).toEqual({ static: 60 });
+    expect(assessment.toJSON()).toEqual({ trust_score: 60 });
     expect(JSON.parse(JSON.stringify(assessment))).toEqual(assessment.toJSON());
   });
 
@@ -36,7 +36,7 @@ describe('TypeScript SDK', () => {
     const result = await clientWith(async () => response(data)).assess(endpoint);
     expect(result.mode).toBe('combined');
     expect(result.score).toBe(score);
-    expect(result.toJSON()).toEqual({static_plus_dynamic: score});
+    expect(result.toJSON()).toEqual({trust_score: score});
     expect(result).not.toHaveProperty('static');
     expect(result.scores).not.toHaveProperty('modes');
   });

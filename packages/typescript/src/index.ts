@@ -27,8 +27,8 @@ export class Assessment {
   get mode(): TrustScores['mode'] { return this.scores.mode; }
   get score(): number | null { return this.scores.score; }
   get dimensions(): TrustScores['dimensions'] { return this.scores.dimensions; }
-  toJSON(): { static: number | null } | { static_plus_dynamic: number | null } {
-    return this.mode === 'combined' ? { static_plus_dynamic: this.score } : { static: this.score };
+  toJSON(): { trust_score: number | null } {
+    return { trust_score: this.score };
   }
 }
 

@@ -74,7 +74,7 @@ class Assessment:
         return self.scores["dimensions"]
 
     def to_dict(self) -> dict[str, float | int | None]:
-        return {"static_plus_dynamic" if self.mode == "combined" else "static": self.score}
+        return {"trust_score": self.score}
 
     def __repr__(self) -> str:
         return f"Assessment({self.to_dict()!r})"

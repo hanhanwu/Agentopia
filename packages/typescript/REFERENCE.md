@@ -2,10 +2,10 @@
 
 ## Scores and evidence
 
-`assessment.toJSON()` returns one key: `{ static_plus_dynamic: score }` when
-any combined dimension has `partial` or `available` dynamic evidence, otherwise
-`{ static: score }`. Selection happens in the shared backend. A measured zero is
-valid and does not trigger fallback. No score remains `null`.
+`assessment.toJSON()` always returns `{ trust_score: score }`. The backend selects
+combined when any dimension has `partial` or `available` dynamic evidence, otherwise
+Static. `assessment.mode` identifies the selected basis. A measured zero is
+valid and does not trigger fallback. Unavailable scores remain `null`.
 
 Use `assessment.mode`, `assessment.score` and `assessment.dimensions` for the
 selected result. Full validated data is in `assessment.scores`. Dimension keys
