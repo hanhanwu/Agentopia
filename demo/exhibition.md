@@ -6,6 +6,7 @@
 
 ![Agentopia MCP registry workflow](../UI_elements_design/social_media/smooth_registry_workflow.svg)
 
-## Historical Trust Scores
+## Trust Score Revolvement
 
-![Trust Score](trust_score_v1.gif)
+![Trust Score1](trust_score_v1.gif)
+![Trust Score2](trust-score-v2.3.gif)
