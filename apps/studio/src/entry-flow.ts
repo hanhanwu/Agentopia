@@ -13,6 +13,8 @@ import { escapeMarkup as escapeHTML } from './markup.ts';
 const shield = '<path d="M16 3 27 7v9c0 7-11 13-11 13S5 23 5 16V7Z M10 16l4 4 8-9"/>';
 const globe = '<circle cx="16" cy="16" r="12"/><ellipse cx="16" cy="16" rx="5" ry="12"/><path d="M4 16h24"/>';
 const icon = (paths: string) => `<svg class="entry-action__icon" viewBox="0 0 32 32" aria-hidden="true">${paths}</svg>`;
+const SCORE_VIEWS = ['score', 'history'] as const;
+type ScoreView = typeof SCORE_VIEWS[number];
 
 export function mountEntryFlow(options: {
   root: HTMLElement;
@@ -131,7 +133,7 @@ export function mountEntryFlow(options: {
     const showOverall = view.score !== null && TRUST_DIMENSIONS.filter(d => selected.dimensions[d].score_display.score !== null).length >= 2;
     report.dataset.state = 'ready';
     report.dataset.view = historySelected ? 'history' : mode;
-    const tabs = `<div class="trust-score-pagination" role="tablist" aria-label="Trust score views">${availableViews().map(value =>
+    const tabs = `<div class="trust-score-pagination" role="tablist" aria-label="Trust score views">${SCORE_VIEWS.map(value =>
       `<button type="button" role="tab" data-mode="${value}" aria-label="${value === 'history' ? 'Monthly trust scores' : 'Current trust score'}" aria-selected="${value === currentView()}" tabindex="${value === currentView() ? 0 : -1}"><span></span></button>`).join('')}</div>`;
     const history = data.history ?? {version: '2.3' as const, through: new Date().toISOString().slice(0,7), points: []};
     report.innerHTML = `
@@ -244,24 +246,22 @@ export function mountEntryFlow(options: {
     const element = opener ?? report.querySelector<SVGGElement>(`[data-dimension="${activeDimension}"]`)!;
     chat.showDimension(element, DIMENSION_LABELS[activeDimension], reportData.v23.modes[mode].dimensions[activeDimension], !opener);
   }
-  type ScoreView = 'score' | 'history';
-  function availableViews(): ScoreView[] { return ['score', 'history']; }
   function currentView(): ScoreView { return historySelected ? 'history' : 'score'; }
-  function selectMode(next: ScoreView, focus = false) {
-    if (!reportData || !availableViews().includes(next) || currentView() === next) return;
+  function selectView(next: ScoreView, focus = false) {
+    if (!reportData || !SCORE_VIEWS.includes(next) || currentView() === next) return;
     historySelected = next === 'history';
     if (historySelected) { activeDimension = null; chat.clearDimension(); }
     renderReport(reportData);
     if (focus) report.querySelector<HTMLButtonElement>(`[data-mode="${next}"]`)!.focus({preventScroll:true});
   }
-  function stepView(direction: number, focus = false, wrap = false) {
-    const views = availableViews(), index = views.indexOf(currentView()) + direction;
-    selectMode(views[wrap ? (index + views.length) % views.length : Math.max(0, Math.min(views.length - 1, index))], focus);
+  function stepView(direction: number) {
+    const index = SCORE_VIEWS.indexOf(currentView()) + direction;
+    selectView(SCORE_VIEWS[Math.max(0, Math.min(SCORE_VIEWS.length - 1, index))]);
   }
   report.addEventListener('click', event => {
     const target = event.target as Element;
     const tab = target.closest<HTMLElement>('[data-mode]');
-    if (tab) {selectMode(tab.dataset.mode as ScoreView, true); return;}
+    if (tab) {selectView(tab.dataset.mode as ScoreView, true); return;}
     const dimension = target.closest<SVGGElement>('[data-dimension]');
     if (dimension) {activeDimension = dimension.dataset.dimension as TrustDimension; refreshDimension(dimension); return;}
     const ask = target.closest<HTMLButtonElement>('[data-ask-mochi]');
@@ -271,9 +271,9 @@ export function mountEntryFlow(options: {
     const target = event.target as Element;
     if (target.closest('[role="tablist"]') && ['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) {
       event.preventDefault();
-      if (event.key === 'Home') selectMode('score', true);
-      else if (event.key === 'End') selectMode('history', true);
-      else stepView(event.key === 'ArrowRight' ? 1 : -1, true, true);
+      if (event.key === 'Home') selectView('score', true);
+      else if (event.key === 'End') selectView('history', true);
+      else selectView(historySelected ? 'score' : 'history', true);
     }
     const dimension = target.closest<SVGGElement>('[data-dimension]');
     if (dimension && ['Enter', ' '].includes(event.key)) {event.preventDefault(); activeDimension = dimension.dataset.dimension as TrustDimension; refreshDimension(dimension);}
