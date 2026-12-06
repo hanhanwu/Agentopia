@@ -9,7 +9,7 @@ describe('single-score monthly history',()=>{
     expect(parseTrustHistory({...sample,private:'SECRET'})).toEqual(sample);
     const data=structuredClone(sample);data.points[0].combined.score=0;
     expect(selectedHistoryPoints(data)[0]).toMatchObject({mode:'combined',value:{score:0}});
-    expect(renderTrustHistory(data)).toContain('Static + Dynamic: 0.0');
+    expect(renderTrustHistory(data)).toContain('Trust score: 0.0');
     expect(renderTrustHistory(data).match(/<circle[^>]+filter=/gu)).toHaveLength(1);
   });
   it('rejects invalid scores, duplicate months, fabricated measured provenance and basis',()=>{
@@ -41,7 +41,7 @@ describe('single-score monthly history',()=>{
     expect(selectedHistoryPoints(data).map(p=>p.mode)).toEqual(['static','static']);
     const svg=renderTrustHistory(data);
     expect(svg).not.toMatch(/<text[^>]*>Static/u);
-    expect(svg).toContain('Static: 42.0');expect(svg).not.toContain('Static + Dynamic:');
+    expect(svg).toContain('Trust score: 42.0');expect(svg).not.toMatch(/Static|Dynamic/u);
     expect(svg.match(/stroke="#61c7ff" stroke-width="2" filter=/gu)).toHaveLength(2);
     const carried=structuredClone(data);carried.points[1].combined.source='historical';
     expect(selectedHistoryPoints(carried)[1].mode).toBe('static');

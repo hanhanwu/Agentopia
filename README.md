@@ -18,7 +18,7 @@
 
 ## Python SDK Guidance
 
-Get one trust score (Static + Dynamic when available, otherwise Static) with Python 3.10 or later. No LLM credentials are required:
+Get the trust score with Python 3.10 or later. No LLM credentials are required:
 
 ```bash
 python -m pip install agentopia-trust-sdk
@@ -30,7 +30,7 @@ python -m pip install agentopia-trust-sdk
 
 ## TypeScript SDK
 
-Get one trust score (Static + Dynamic when available, otherwise Static) with TypeScript or JavaScript on Node.js
+Get the trust score with TypeScript or JavaScript on Node.js
 22.12 or later. The SDK uses ESM imports. No LLM credentials are required:
 
 ```bash
@@ -42,7 +42,7 @@ npm install agentopia-trust-sdk
 
 ## One Command Line to Download PDF Report
 * **No need to install anything, just run one command anywhere in your terminal.**
-* Change `YOUR MCP SERVER'S ENDPOINT` to your MCP endpoint:
+* Replace `YOUR MCP SERVER'S ENDPOINT` with your MCP endpoint:
 
 ```bash
 export_id=$(curl --fail-with-body --silent --show-error \

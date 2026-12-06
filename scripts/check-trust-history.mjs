@@ -38,7 +38,7 @@ try{
   await assess();assert.equal(await page.locator('[role="tab"]').count(),2);
   assert(await page.locator('.trust-history-line').evaluateAll(nodes=>nodes.every(n=>n.getAttribute('stroke')==='#61c7ff')));
   assert.equal(await page.locator('.trust-history-chart text').filter({hasText:/Static|Dynamic/}).count(),0);
-  await page.locator('[data-mode="score"]').click();assert.equal(await page.locator('.trust-score-mode').textContent(),'Static');
+  await page.locator('[data-mode="score"]').click();assert.equal(await page.locator('.trust-score-mode').textContent(),'');
   // A score is selected by evidence, even when its measured result is zero.
   data=structuredClone(payload);for(const d of Object.values(data.report.v23.modes.combined.dimensions))d.score_display=score(0);
   data.report.v23.modes.combined.score_display=score(0);

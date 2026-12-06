@@ -73,5 +73,5 @@ export function selectedHistoryPoints(history: TrustHistory): {month: string; mo
 export function historySourceLabel(value: HistoryValue): string {
   return value.source === 'measured' ? 'Measured' : value.source === 'estimated' ? 'Estimated'
     : value.source === 'historical' ? `Historical fallback${value.origin === 'estimated' ? ' from estimate' : ''}`
-    : value.source === 'static' ? `Static fallback${value.origin === 'estimated' ? ' from estimate' : ''}` : 'Pending';
+    : value.source === 'static' ? `Fallback${value.origin === 'estimated' ? ' from estimate' : ''}` : 'Pending';
 }

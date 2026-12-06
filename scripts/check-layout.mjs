@@ -213,7 +213,7 @@ try {
         assert.equal(await page.locator('.trust-score-gauge').count(), 0, 'Do not show an empty score gauge');
         assert(!(await page.locator('.trust-report').innerText()).includes('assessment service'), 'Do not surface service diagnostics');
       }
-      if (state === 'static') { assert.equal(await page.locator('[data-mode]').count(), 2); assert.equal(await page.locator('.trust-score-mode').textContent(), 'Static'); }
+      if (state === 'static') { assert.equal(await page.locator('[data-mode]').count(), 2); assert.equal(await page.locator('.trust-score-mode').textContent(), ''); }
       if (state === 'limited') {
         assert.equal(await page.locator('.trust-score-gauge').count(), 0, 'Show dimension data without an overall gauge when only one dimension is assessed');
         assert(!(await page.locator('.trust-report').innerText()).includes('Limited checks'));

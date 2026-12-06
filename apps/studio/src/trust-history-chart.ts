@@ -11,7 +11,7 @@ export function renderTrustHistory(history: TrustHistory, pdf = false, id = 'mon
     w = pdf ? HISTORY_PDF_LAYOUT.plotWidth : 408, h = pdf ? HISTORY_PDF_LAYOUT.plotHeight : 470;
   const fs = pdf ? 20 : 13;
   const keys = ['static','combined'] as const;
-  const colors = {static:'#61c7ff',combined:'#45ff8a'}, names = {static:'Static',combined:'Static + Dynamic'};
+  const colors = {static:'#61c7ff',combined:'#45ff8a'};
   const indexed = new Map(selectedHistoryPoints(history).map(point => [point.month, point]));
   const xx = (i: number) => x + (count === 1 ? w / 2 : i * w / (count - 1));
   const text = (tx: number, ty: number, value: string, color = '#a7cadf', anchor = 'start', size = fs, weight?: number) =>
@@ -42,7 +42,7 @@ export function renderTrustHistory(history: TrustHistory, pdf = false, id = 'mon
     const key=selected.mode, px=xx(i), py=y+h*(1-value.score/100);
     if(previous) lines+=`<path class="trust-history-line" d="M${previous.x} ${previous.y}L${px} ${py}" fill="none" stroke="${colors[key]}" stroke-width="${pdf?4:3}" stroke-linecap="round" filter="url(#${esc(id)}-${key}-line)"/>`;
     previous={x:px,y:py};
-    const description=`${month} · ${names[key]}: ${value.score.toFixed(1)} · ${historySourceLabel(value)}${value.observed_at?` · Assessed ${value.observed_at}`:''}${value.source_month?` · Source month ${value.source_month}`:''}`;
+    const description=`${month} · Trust score: ${value.score.toFixed(1)} · ${historySourceLabel(value)}${value.observed_at?` · Assessed ${value.observed_at}`:''}${value.source_month?` · Source month ${value.source_month}`:''}`;
     dots+=`<g role="img" tabindex="${pdf?'-1':'0'}" aria-label="${esc(description)}"><title>${esc(description)}</title>
       <circle cx="${px}" cy="${py}" r="${pdf?8:7}" fill="${key==='static'?'#d5f4ff':'#d7ffe4'}" stroke="${colors[key]}" stroke-width="2" filter="url(#${esc(id)}-${key}-point)"/>
       <circle cx="${px}" cy="${py}" r="3.2" fill="${key==='static'?'#f6fdff':'#f3fff6'}" pointer-events="none"/></g>`;
