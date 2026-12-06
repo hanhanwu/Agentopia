@@ -40,8 +40,25 @@ npm install agentopia-trust-sdk
 
 
 ## One Command Line to Download PDF Report
-* **No need to install anything, just run one command anywhere in your terminal.**
-* Replace `YOUR MCP SERVER'S ENDPOINT` with your MCP endpoint:
+
+Requires `curl` 7.82 or later and `jq`. If needed, install them for your system:
+
+**macOS (with [Homebrew](https://brew.sh/)):**
+
+```bash
+brew install curl jq
+export PATH="$(brew --prefix curl)/bin:$PATH"
+```
+
+**Ubuntu 24.04+ / Debian 12+ (including WSL):**
+
+```bash
+sudo apt-get update
+sudo apt-get install curl jq
+```
+
+Then run the following in Bash or Zsh, replacing `YOUR MCP SERVER'S ENDPOINT`
+with your MCP endpoint:
 
 ```bash
 export_id=$(curl --fail-with-body --silent --show-error \
