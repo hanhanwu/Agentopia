@@ -24,8 +24,7 @@ Get the trust score with Python 3.10 or later. No LLM credentials are required:
 python -m pip install agentopia-trust-sdk
 ```
 
-* [SDK installation and usage](packages/python/README.md)
-* [Follow the guidance >>](packages/python/examples/trust_scores.ipynb)
+* [Follow the guidance >>](https://pypi.org/project/agentopia-trust-sdk/)
 
 
 ## TypeScript SDK
