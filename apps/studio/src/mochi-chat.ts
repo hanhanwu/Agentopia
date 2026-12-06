@@ -10,7 +10,7 @@ export async function requestMochi(body: ChatRequest, signal: AbortSignal): Prom
   return parseChatResponse(await response.json());
 }
 
-export function renderDimensionCard(title: string, mode: string, value: DimensionDisplay): string {
+export function renderDimensionCard(title: string, value: DimensionDisplay): string {
   const list = (items: string[], className: string, label: string) => items.length
     ? `<ul class="${className}" aria-label="${label}">${items.map(text => `<li>${escapeMarkup(text)}</li>`).join('')}</ul>` : '';
   const reasons = (value.guidance_status==='pending' ? '<p class="mochi-chat__preparing" role="status">Preparing reasons and tips…</p>' : '')
@@ -25,7 +25,7 @@ export function renderDimensionCard(title: string, mode: string, value: Dimensio
     ? `<span class="trust-tips__gain" aria-label="Estimated overall score increase">+${Number(value.tips_gain.toFixed(1))} pts</span>` : '';
   const tips = value.tips.length ? `<h4 class="mochi-chat__tips-heading">Improvement tips${gainBadge}</h4>`
     + `<ul class="mochi-chat__suggestions" aria-label="Improvement tips">${value.tips.map(text => `<li>${escapeMarkup(text)}</li>`).join('')}</ul>` : '';
-  return `<h3>${escapeMarkup(title)} · ${escapeMarkup(mode)}</h3>`
+  return `<h3>${escapeMarkup(title)}</h3>`
     + (reasons ? `<h4>Reasons</h4>${reasons}` : '')
     + availability
     + tips;
@@ -113,11 +113,11 @@ export function mountMochiChat(options: { layout: HTMLElement; panel: HTMLElemen
   panel.querySelector('button')!.addEventListener('click', close);
   layout.addEventListener('keydown', event => {if(event.key === 'Escape' && !panel.hidden) {event.preventDefault();close();}});
   function clearDimension() {dimensionCard.hidden = true; dimensionCard.replaceChildren();}
-  function showDimension(button: HTMLElement | SVGElement, title: string, mode: string, value: DimensionDisplay, refresh = false) {
+  function showDimension(button: HTMLElement | SVGElement, title: string, value: DimensionDisplay, refresh = false) {
     if (refresh && panel.hidden) return;
     if (panel.hidden) toggle(button);
     opener?.setAttribute('aria-expanded', 'false'); opener = button; button.setAttribute('aria-expanded', 'true');
-    dimensionCard.innerHTML = renderDimensionCard(title, mode, value);
+    dimensionCard.innerHTML = renderDimensionCard(title, value);
     dimensionCard.hidden = false;
     if (!refresh) input.focus({preventScroll:true});
   }

@@ -29,7 +29,9 @@ describe('single-score monthly history',()=>{
     expect(renderTrustHistory(data)).not.toContain('class="trust-history-line"');
     const pdf=renderTrustHistory(data,true);
     expect(pdf).toContain('60.0*');expect(pdf).not.toContain('70.0†');
-    expect(pdf).toContain('* Estimated');expect(pdf).not.toContain('† Fallback');
+    expect(pdf).toContain('Estimated');expect(pdf).not.toContain('* Estimated');expect(pdf).not.toContain('† Fallback');
+    expect(pdf).toContain('viewBox="0 0 536 580"');
+    expect(pdf).not.toMatch(/<text[^>]*>Monthly trust scores/u);
     expect(pdf).not.toContain('History unavailable');expect(pdf).toContain('nearhalo');
   });
   it('uses blue for Static substitutions, including their estimated and historical descendants',()=>{

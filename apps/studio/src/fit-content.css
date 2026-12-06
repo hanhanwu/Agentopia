@@ -38,7 +38,8 @@ html:not(.portable-capture) .trust-score-mode { position: static; flex-shrink: 0
 html:not(.portable-capture) .trust-report__body { flex: 1; min-height: 0; left: auto; width: 100%; margin: -8px 0 0; transform: none; }
 html:not(.portable-capture) .trust-report__body > .fit-stage > * { flex-shrink: 0; }
 html:not(.portable-capture) .trust-unavailable { flex: 1; min-height: 0; padding-top: 12px; }
-.mochi-chat__dimension { flex: 0 1 46%; max-height: none; min-height: 0; overflow: clip; }
+/* Dimension guidance keeps the same typography regardless of content length. */
+.mochi-chat__dimension { flex: 0 1 46%; max-height: none; min-height: 0; overflow-y: auto; overflow-x: hidden; overflow-wrap: anywhere; }
 .mochi-chat__messages { min-height: 72px; }
 .entry-action span { min-width: 0; white-space: normal; text-align: center; }
 

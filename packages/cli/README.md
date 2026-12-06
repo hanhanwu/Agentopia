@@ -17,9 +17,11 @@ hostname, timestamp and a random suffix. Existing files are never overwritten.
 Choose a path with `--output report.pdf` or `-o report.pdf`.
 
 The PDF uses the website's dark style, arch Trust Score and dimension radar, with
-the Agentopia logo on every page. The report centers one score: Static + Dynamic
-when any dimension has partial or available dynamic evidence, otherwise Static. Reasons and Improvement tips
-use that selected score mode. There is no mode option. Missing scores remain
+the Agentopia logo on every page. It uses one score: combined when any dimension
+has partial or available dynamic evidence, otherwise Static. Arch and radar charts
+share a row; Connection/Security guidance share the next row. Capability is centered
+beside the compact monthly history plot. Mode headings and chart captions are omitted.
+Reasons and Improvement tips use the selected score mode. There is no mode option. Missing scores remain
 Unavailable; an overall score requires at least two scored dimensions.
 Reasons explain findings directly; no blocked label is displayed. Missing
 evidence is described separately and never treated as a score of zero.

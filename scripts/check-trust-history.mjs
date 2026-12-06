@@ -24,7 +24,7 @@ try{
   const dot=await page.locator('[data-mode="history"]').boundingBox();assert(Math.abs(dot.y+dot.height/2-824)<1);
   if(process.env.AGENTOPIA_HISTORY_REVIEW)await page.screenshot({path:process.env.AGENTOPIA_HISTORY_REVIEW});
   await page.locator('[data-mode="history"]').press('Home');assert.equal(await page.locator('.trust-score-gauge').count(),1);
-  assert.equal(await page.locator('.trust-score-mode').textContent(),'Static + Dynamic');
+  assert.equal(await page.locator('.trust-score-mode').textContent(),'');
   assert.equal(await page.locator('[data-mode="score"]').getAttribute('aria-selected'),'true');
   await page.locator('[data-mode="score"]').press('ArrowRight');assert.equal(await page.locator('[data-mode="history"]').getAttribute('aria-selected'),'true');
   await page.locator('[data-mode="history"]').press('ArrowRight');assert.equal(await page.locator('[data-mode="score"]').getAttribute('aria-selected'),'true');
@@ -43,7 +43,7 @@ try{
   data=structuredClone(payload);for(const d of Object.values(data.report.v23.modes.combined.dimensions))d.score_display=score(0);
   data.report.v23.modes.combined.score_display=score(0);
   await page.locator('.trust-submit').click();await page.locator('.trust-score-gauge').waitFor();
-  assert.equal(await page.locator('.trust-score-mode').textContent(),'Static + Dynamic');
+  assert.equal(await page.locator('.trust-score-mode').textContent(),'');
   assert.equal(await page.locator('.trust-liquid').getAttribute('visibility'),'hidden');
   assert.equal(await page.getByText('History unavailable',{exact:true}).count(),0);assert.deepEqual(errors,[]);
   console.log('Desktop1440x900: chart geometry, navigation, missing months, provenance and static-only history passed.');

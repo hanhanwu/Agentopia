@@ -1,10 +1,14 @@
 import { escapeMarkup as esc } from './markup.ts';
 import { historyMonths, historySourceLabel, selectedHistoryPoints, type TrustHistory } from './trust-history.ts';
 
-/** Canonical approved monthly SVG geometry: website500x692; PDF1190x1280. */
+/** Approved PDF plot geometry, in the review SVG's coordinate system. */
+export const HISTORY_PDF_LAYOUT = {width:536,height:580,x:70,y:72,plotWidth:408,plotHeight:400} as const;
+
+/** Canonical monthly geometry: website500x692; compact PDF536x580. */
 export function renderTrustHistory(history: TrustHistory, pdf = false, id = 'monthly-history'): string {
   const months = historyMonths(history.through), count = months.length;
-  const x = pdf ? 156 : 54, y = pdf ? 160 : 144, w = pdf ? 904 : 408, h = pdf ? 1000 : 470;
+  const x = pdf ? HISTORY_PDF_LAYOUT.x : 54, y = pdf ? HISTORY_PDF_LAYOUT.y : 144,
+    w = pdf ? HISTORY_PDF_LAYOUT.plotWidth : 408, h = pdf ? HISTORY_PDF_LAYOUT.plotHeight : 470;
   const fs = pdf ? 20 : 13;
   const keys = ['static','combined'] as const;
   const colors = {static:'#61c7ff',combined:'#45ff8a'}, names = {static:'Static',combined:'Static + Dynamic'};
@@ -32,12 +36,10 @@ export function renderTrustHistory(history: TrustHistory, pdf = false, id = 'mon
   }).join('');
   let lines='', dots='';
   let previous: {x:number;y:number} | null = null;
-  const sources: string[] = [];
   months.forEach((month,i)=>{
     const selected=indexed.get(month), value=selected?.value;
     if(!selected || value?.score==null){previous=null;return;}
     const key=selected.mode, px=xx(i), py=y+h*(1-value.score/100);
-    sources.push(value.source);
     if(previous) lines+=`<path class="trust-history-line" d="M${previous.x} ${previous.y}L${px} ${py}" fill="none" stroke="${colors[key]}" stroke-width="${pdf?4:3}" stroke-linecap="round" filter="url(#${esc(id)}-${key}-line)"/>`;
     previous={x:px,y:py};
     const description=`${month} · ${names[key]}: ${value.score.toFixed(1)} · ${historySourceLabel(value)}${value.observed_at?` · Assessed ${value.observed_at}`:''}${value.source_month?` · Source month ${value.source_month}`:''}`;
@@ -46,13 +48,12 @@ export function renderTrustHistory(history: TrustHistory, pdf = false, id = 'mon
       <circle cx="${px}" cy="${py}" r="3.2" fill="${key==='static'?'#f6fdff':'#f3fff6'}" pointer-events="none"/></g>`;
     if(pdf){
       const marker=value.source==='estimated'?'*':['historical','static'].includes(value.source)?'†':'';
-      dots+=text(px,py-24,value.score.toFixed(1)+marker,colors[key],'middle',20,600);
+      dots+=text(px,py-24,value.score.toFixed(1)+marker,colors[key],i===0?'start':i===count-1?'end':'middle',20,600);
     }
   });
-  const provenance=pdf?[sources.includes('estimated')?'* Estimated':'',sources.some(s=>s==='historical'||s==='static')?'† Fallback':''].filter(Boolean).join('   ·   '):'';
-  return `<svg class="trust-history-chart" viewBox="0 0 ${pdf?'1190 1280':'500 692'}" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Monthly trust scores from ${months[0]} to ${history.through}. Point details identify estimates and fallbacks. UTC calendar months." font-family="${pdf?'Inter,system-ui,sans-serif':'ui-monospace,SFMono-Regular,Menlo,monospace'}">
-    <defs>${filters}</defs>${pdf?text(44,24,'Monthly trust scores','#c9efff','start',32,600):''}${grid}
-    <path d="M${x} ${y}V${y+h}H${x+w}" fill="none" stroke="#456278"/>${ticks}
+  return `<svg class="trust-history-chart" viewBox="0 0 ${pdf?`${HISTORY_PDF_LAYOUT.width} ${HISTORY_PDF_LAYOUT.height}`:'500 692'}" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Monthly trust scores from ${months[0]} to ${history.through}. Point details identify estimates and fallbacks. UTC calendar months." font-family="ui-monospace,SFMono-Regular,Menlo,monospace">
+    <defs>${filters}</defs>${grid}
+    ${pdf ? '' : `<path d="M${x} ${y}V${y+h}H${x+w}" fill="none" stroke="#456278"/>`}${ticks}
     ${text(x+w/2,y+h+(pdf?61:51),history.through.slice(0,4),'#a7cadf','middle')}${lines}${dots}
-    ${provenance?text(156,1270,provenance,'#8aa5b8','start',18):''}</svg>`;
+    </svg>`;
 }

@@ -114,7 +114,7 @@ try {
         pageWidth: document.documentElement.scrollWidth, pageHeight: document.documentElement.scrollHeight,
         scrollers: Array.from(document.querySelectorAll('body *')).filter(element => {
           if (!(element instanceof HTMLElement) || !element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
-            || element.closest('.mochi-chat__messages, .mochi-chat__composer')) return false;
+            || element.closest('.mochi-chat__messages, .mochi-chat__composer, .mochi-chat__dimension')) return false;
           const css = getComputedStyle(element);
           return /auto|scroll/u.test(css.overflowX) && element.scrollWidth > element.clientWidth + 1
             || /auto|scroll/u.test(css.overflowY) && element.scrollHeight > element.clientHeight + 1;
@@ -129,7 +129,7 @@ try {
         offscreen: Array.from(document.querySelectorAll('h2, h3, h4, table, .event-history__item, .publication-path, .publication-tip-explanation, .result-board, .endpoint-path-stage, .discovery-path-map, .discovery-path-node, .ard-endpoint-leaf, button, input, textarea, pre'))
           .filter(element => {
             if (!element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
-              || element.closest('.mochi-chat__messages, [aria-hidden="true"]')
+              || element.closest('.mochi-chat__messages, .mochi-chat__dimension, [aria-hidden="true"]')
               || element.matches('.world-agent, .entry-scout')) return false;
             const rect = element.getBoundingClientRect();
             return rect.width > 0 && rect.height > 0 && (rect.left < -1 || rect.top < -1 || rect.right > innerWidth + 1 || rect.bottom > innerHeight + 1);
@@ -179,6 +179,17 @@ try {
       const mode = 'combined';
       for (const dimension of ['connection', 'interaction', 'security']) {
         await page.locator(`[data-dimension="${dimension}"]`).click();
+        const card = page.locator('.mochi-chat__dimension');
+        assert.equal(await card.locator('.fit-stage').count(), 0, 'Dimension guidance must not scale its typography');
+        assert.equal(await card.locator('h3').textContent(), {connection:'Connection', interaction:'Capability', security:'Security'}[dimension]);
+        const typography = await card.locator('li').first().evaluate(el => ({font:getComputedStyle(el).fontSize,line:getComputedStyle(el).lineHeight}));
+        assert.deepEqual(typography,{font:'14px',line:'22px'});
+        await card.evaluate(el => {el.scrollTop = el.scrollHeight;});
+        assert(await card.locator('.mochi-chat__suggestions li').last().evaluate(el => {
+          const box=el.getBoundingClientRect(), bounds=el.closest('.mochi-chat__dimension').getBoundingClientRect();
+          return box.bottom<=bounds.bottom+1 && box.top>=bounds.top;
+        }), 'The last improvement tip must be reachable by scrolling');
+        await card.evaluate(el => {el.scrollTop = 0;});
         await check(`Mochi ${mode} ${dimension}`, ['.mochi-chat__header', '.mochi-chat__composer', '.mochi-chat__dimension', '.trust-radar']);
         await page.locator('.mochi-chat__close').click();
       }

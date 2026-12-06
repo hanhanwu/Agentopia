@@ -6,7 +6,6 @@ const rules: Rule[] = [
   { selector: '.trust-world-frame', width: 500, height: 500 },
   { selector: '.trust-report__body', width: 500, fixedWidth: true },
   { selector: '.trust-unavailable' },
-  { selector: '.mochi-chat__dimension' },
   { selector: '.portable-steps' },
   { selector: '.portable-studio [data-portable-codes]' },
 ];

@@ -135,7 +135,7 @@ export function mountEntryFlow(options: {
       `<button type="button" role="tab" data-mode="${value}" aria-label="${value === 'history' ? 'Monthly trust scores' : 'Current trust score'}" aria-selected="${value === currentView()}" tabindex="${value === currentView() ? 0 : -1}"><span></span></button>`).join('')}</div>`;
     const history = data.history ?? {version: '2.3' as const, through: new Date().toISOString().slice(0,7), points: []};
     report.innerHTML = `
-      <div class="trust-score-mode" role="status">${historySelected ? 'Monthly trust scores' : `Static${mode === 'combined' ? ' + <span>Dynamic</span>' : ''}`}</div>
+      <div class="trust-score-mode" role="status">${historySelected ? 'Monthly trust scores' : mode === 'static' ? 'Static' : ''}</div>
       <div class="trust-report__body">
       ${historySelected ? `${renderTrustHistory(history)}${tabs}` : `${showOverall ? renderTrustGauge(view) : ''}${tabs}${renderTrustRadar(selected, true, layout.classList.contains('has-mochi') ? activeDimension : null)}`}
       </div>
@@ -242,7 +242,7 @@ export function mountEntryFlow(options: {
   function refreshDimension(opener?: HTMLElement | SVGElement) {
     if (!activeDimension || !reportData?.v23) return;
     const element = opener ?? report.querySelector<SVGGElement>(`[data-dimension="${activeDimension}"]`)!;
-    chat.showDimension(element, DIMENSION_LABELS[activeDimension], mode === 'static' ? 'Static' : 'Static + Dynamic', reportData.v23.modes[mode].dimensions[activeDimension], !opener);
+    chat.showDimension(element, DIMENSION_LABELS[activeDimension], reportData.v23.modes[mode].dimensions[activeDimension], !opener);
   }
   type ScoreView = 'score' | 'history';
   function availableViews(): ScoreView[] { return ['score', 'history']; }

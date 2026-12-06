@@ -86,7 +86,6 @@
 
 /* Approved single-score SVGs: original shell/gauge, automatic score mode and two views. */
 .trust-score-mode { position: absolute; top: 8px; right: 0; color: #61c7ff; font: 500 18px/24px ui-monospace, SFMono-Regular, Menlo, monospace; white-space: nowrap; }
-.trust-score-mode span { color: #45ff8a; }
 .trust-score-pagination { display: flex; justify-content: center; height: 32px; margin-top: -6px; }
 .trust-score-pagination button { display: grid; place-items: center; width: 32px; height: 32px; border: 0; padding: 0; background: transparent; cursor: pointer; }
 .trust-score-pagination span { display: block; width: 9px; height: 9px; border-radius: 50%; background: #29445b; }
