@@ -1,0 +1,15 @@
+{
+  "auth_type": "none",
+  "display_name": "Agentopia Trust Score",
+  "short_description": "Get an MCP endpoint's Agentopia trust score across Connection, Capability and Security.",
+  "long_description": "- **Trust score:** Assess an MCP server across Connection, Capability and Security.\n- **One tool:** Call `get_trust_score` with a public HTTPS MCP endpoint URL.\n- **Simple result:** `{\"trust_score\": 83.8}` on a 0\u2013100 scale; `null` means unavailable, and zero is a valid score.\n- **Evidence:** Uses current protocol checks and available saved test results. It does not execute target tools or run new LLM judgments. Saved tests may be older than the request; a score is not a safety guarantee.\n- **Public endpoints only:** No target login credentials or secrets in URLs. Submissions register the endpoint for monthly assessment history.\n- **Free access:** Sign in through MCPize; no developer-issued API key needed. Usage limits apply.\n- **Learn more:** [Visit Agentopia](https://agentopia.hanhanwu.com/).\n- **GitHub:** [Agentopia source code](https://github.com/hanhanwu/Agentopia).",
+  "seo_title": "Agentopia Trust Score MCP Server",
+  "seo_description": "Get an MCP server's Agentopia trust score with one tool, using current protocol observations and available retained evidence.",
+  "tags": [
+    "mcp",
+    "trust-score",
+    "developer-tools",
+    "monitoring",
+    "security"
+  ]
+}

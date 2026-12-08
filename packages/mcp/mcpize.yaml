@@ -1,0 +1,11 @@
+version: 1
+name: agentopia-trust-score
+description: Get an MCP server's Agentopia trust score across Connection, Capability and Security.
+runtime: typescript
+entry: src/index.ts
+build:
+  install: npm ci
+  command: npm run build
+startCommand:
+  type: http
+  command: node dist/index.js
