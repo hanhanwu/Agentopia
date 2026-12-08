@@ -16,6 +16,11 @@
 ![Portable visualization](demo/portable_gif.gif)
 
 
+## MCP Server
+
+Use Agentopia as an MCP Server [Agentopia Trust Score on MCPize](https://mcpize.com/mcp/agentopia-trust-score).
+
+
 ## Python SDK Guidance
 
 Get the trust score with Python 3.10 or later. No LLM credentials are required:
