@@ -1,0 +1,694 @@
+{
+  "checkedAt": "2026-12-11T06:03:45.415Z",
+  "listing": "https://mcpize.com/mcp/agentopia-trust-score",
+  "platforms": [
+    {
+      "label": "Claude",
+      "copies": [
+        {
+          "name": "Copy command",
+          "value": "claude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run",
+          "matchesDisplay": true
+        },
+        {
+          "name": "Copy install command",
+          "value": "npx mcpize install agentopia-trust-score --client claude-code",
+          "matchesDisplay": true
+        },
+        {
+          "name": "Copy config",
+          "value": "{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"type\": \"http\",\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+          "matchesDisplay": true
+        }
+      ],
+      "links": [
+        {
+          "text": "Try in browser",
+          "href": "https://mcpize.com/mcp/agentopia-trust-score/playground"
+        },
+        {
+          "text": "API Docs",
+          "href": "https://mcpize.com/mcp/agentopia-trust-score/api"
+        },
+        {
+          "text": "Add to Claude",
+          "href": "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Agentopia+Trust+Score&connectorUrl=https%3A%2F%2Fagentopia-trust-score.mcpize.run"
+        }
+      ],
+      "codes": [
+        "claude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run",
+        "{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"type\": \"http\",\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+        "claude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run",
+        "{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+        "code --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'"
+      ],
+      "issues": [],
+      "text": "Connect Agentopia Trust Score\n\nPick where you'll use it. We'll show the one step you need.\n\nTry in browser\nAPI Docs\nClaude\nCodex\nCursor\nVS\nVS Code\nAg\nAntigravity\nChatGPT\nCopilot CLI\nDevin Desktop\nCline\nZ\nZed\nOpenCode\nGemini CLI\nK\nKiro\nTerminal\nCode\n1\nAdd it to Claude\n\nOpens Claude with this server filled in as a custom connector. Click Add, then Connect and sign in with MCPize. Works on claude.ai, Claude Desktop and mobile.\n\nAdd to Claude\n\nOn Claude Team and Enterprise, only organization Owners can add custom connectors.\n\nUsing Claude Code?\nterminal\nclaude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run\n\nOr let the MCPize CLI set it up.\n\n$ npx mcpize install agentopia-trust-score --client claude-code\nManual setup & config\nPaste this JSON config\nJSON\n{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"type\": \"http\",\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}\n\nConfig file: Claude Code: .mcp.json (project) or ~/.claude.json (user). claude.ai, Claude Desktop and mobile: use Add to Claude above.\n\nDirect access — no authentication required\n\nConfig files for Claude, Cursor and VS Code\n\nClaude Code\n\nRun in your terminal.\n\nclaude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run\n\nCursor\n\nAdd to ~/.cursor/mcp.json, or .cursor/mcp.json in your project.\n\n{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}\n\nVS Code\n\nRun in your terminal, or add the server to .vscode/mcp.json.\n\ncode --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'",
+      "browserResult": "passed",
+      "clientExecution": "not tested by this script"
+    },
+    {
+      "label": "Codex",
+      "copies": [
+        {
+          "name": "Copy command",
+          "value": "codex mcp add agentopia-trust-score --url https://agentopia-trust-score.mcpize.run",
+          "matchesDisplay": true
+        },
+        {
+          "name": "Copy install command",
+          "value": "npx mcpize install agentopia-trust-score --client codex",
+          "matchesDisplay": true
+        },
+        {
+          "name": "Copy config",
+          "value": "[mcp_servers.agentopia-trust-score]\nurl = \"https://agentopia-trust-score.mcpize.run\"",
+          "matchesDisplay": false
+        }
+      ],
+      "links": [
+        {
+          "text": "Try in browser",
+          "href": "https://mcpize.com/mcp/agentopia-trust-score/playground"
+        },
+        {
+          "text": "API Docs",
+          "href": "https://mcpize.com/mcp/agentopia-trust-score/api"
+        }
+      ],
+      "codes": [
+        "codex mcp add agentopia-trust-score --url https://agentopia-trust-score.mcpize.run",
+        "[mcp_servers.agentopia-trust-score]\nurl = \"https://agentopia-trust-score.mcpize.run\"",
+        "claude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run",
+        "{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+        "code --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'"
+      ],
+      "issues": [
+        "Copy config: clipboard value does not match visible text"
+      ],
+      "text": "Connect Agentopia Trust Score\n\nPick where you'll use it. We'll show the one step you need.\n\nTry in browser\nAPI Docs\nClaude\nCodex\nCursor\nVS\nVS Code\nAg\nAntigravity\nChatGPT\nCopilot CLI\nDevin Desktop\nCline\nZ\nZed\nOpenCode\nGemini CLI\nK\nKiro\nTerminal\nCode\n1\nAdd it to Codex\nRun this in your terminal\nterminal\nCopied\ncodex mcp add agentopia-trust-score --url https://agentopia-trust-score.mcpize.run\n\nOr let the MCPize CLI set it up.\n\n$ npx mcpize install agentopia-trust-score --client codex\nCopied\nManual setup & config\nPaste this TOML config\nTOML\nCopied\n[\nmcp_servers.agentopia-trust-score\n]\nurl = \"https://agentopia-trust-score.mcpize.run\"\n\nConfig file: ~/.codex/config.toml (shared by Codex CLI, the IDE extension and the ChatGPT desktop app)\n\nAdd this to ~/.codex/config.toml, then restart Codex\n\nConfig files for Claude, Cursor and VS Code\n\nClaude Code\n\nRun in your terminal.\n\nclaude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run\n\nCursor\n\nAdd to ~/.cursor/mcp.json, or .cursor/mcp.json in your project.\n\n{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}\n\nVS Code\n\nRun in your terminal, or add the server to .vscode/mcp.json.\n\ncode --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'",
+      "browserResult": "failed",
+      "clientExecution": "not tested by this script"
+    },
+    {
+      "label": "Cursor",
+      "copies": [
+        {
+          "name": "Copy install command",
+          "value": "npx mcpize install agentopia-trust-score --client cursor",
+          "matchesDisplay": true
+        },
+        {
+          "name": "Copy config",
+          "value": "{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+          "matchesDisplay": true
+        }
+      ],
+      "links": [
+        {
+          "text": "Try in browser",
+          "href": "https://mcpize.com/mcp/agentopia-trust-score/playground"
+        },
+        {
+          "text": "API Docs",
+          "href": "https://mcpize.com/mcp/agentopia-trust-score/api"
+        }
+      ],
+      "codes": [
+        "{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+        "claude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run",
+        "{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+        "code --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'"
+      ],
+      "issues": [],
+      "text": "Connect Agentopia Trust Score\n\nPick where you'll use it. We'll show the one step you need.\n\nTry in browser\nAPI Docs\nClaude\nCodex\nCursor\nVS\nVS Code\nAg\nAntigravity\nChatGPT\nCopilot CLI\nDevin Desktop\nCline\nZ\nZed\nOpenCode\nGemini CLI\nK\nKiro\nTerminal\nCode\n1\nAdd it to Cursor\n\nCursor opens and adds this server in one click.\n\nInstall in Cursor\n\nOr let the MCPize CLI set it up.\n\n$ npx mcpize install agentopia-trust-score --client cursor\nCopied\nManual setup & config\nPaste this JSON config\nJSON\nCopied\n{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}\n\nConfig file: ~/.cursor/mcp.json (global) or .cursor/mcp.json (project-level)\n\nAdd this to your Cursor MCP configuration\n\nConfig files for Claude, Cursor and VS Code\n\nClaude Code\n\nRun in your terminal.\n\nclaude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run\n\nCursor\n\nAdd to ~/.cursor/mcp.json, or .cursor/mcp.json in your project.\n\n{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}\n\nVS Code\n\nRun in your terminal, or add the server to .vscode/mcp.json.\n\ncode --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'",
+      "installUrl": "cursor://anysphere.cursor-deeplink/mcp/install?name=agentopia-trust-score&config=eyJ1cmwiOiJodHRwczovL2FnZW50b3BpYS10cnVzdC1zY29yZS5tY3BpemUucnVuIn0%3D",
+      "installConfig": {
+        "url": "https://agentopia-trust-score.mcpize.run"
+      },
+      "browserResult": "passed",
+      "clientExecution": "not tested by this script"
+    },
+    {
+      "label": "VS Code",
+      "copies": [
+        {
+          "name": "Copy install command",
+          "value": "npx mcpize install agentopia-trust-score --client vscode",
+          "matchesDisplay": true
+        },
+        {
+          "name": "Copy command",
+          "value": "code --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'",
+          "matchesDisplay": true
+        },
+        {
+          "name": "Copy config",
+          "value": "{\n  \"servers\": {\n    \"agentopia-trust-score\": {\n      \"type\": \"http\",\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+          "matchesDisplay": true
+        }
+      ],
+      "links": [
+        {
+          "text": "Try in browser",
+          "href": "https://mcpize.com/mcp/agentopia-trust-score/playground"
+        },
+        {
+          "text": "API Docs",
+          "href": "https://mcpize.com/mcp/agentopia-trust-score/api"
+        }
+      ],
+      "codes": [
+        "code --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'",
+        "{\n  \"servers\": {\n    \"agentopia-trust-score\": {\n      \"type\": \"http\",\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+        "claude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run",
+        "{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+        "code --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'"
+      ],
+      "issues": [],
+      "text": "Connect Agentopia Trust Score\n\nPick where you'll use it. We'll show the one step you need.\n\nTry in browser\nAPI Docs\nClaude\nCodex\nCursor\nVS\nVS Code\nAg\nAntigravity\nChatGPT\nCopilot CLI\nDevin Desktop\nCline\nZ\nZed\nOpenCode\nGemini CLI\nK\nKiro\nTerminal\nCode\n1\nAdd it to VS Code\n\nVS Code opens and adds this server in one click.\n\nInstall in VS Code\n\nOr let the MCPize CLI set it up.\n\n$ npx mcpize install agentopia-trust-score --client vscode\nCopied\nManual setup & config\nVS Code CLI\nterminal\ncode --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'\nPaste this JSON config\nJSON\nCopied\n{\n  \"servers\": {\n    \"agentopia-trust-score\": {\n      \"type\": \"http\",\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}\n\nConfig file: .vscode/mcp.json (project) or the user mcp.json (Command Palette → MCP: Open User Configuration)\n\nAdd this to your VS Code MCP configuration\n\nConfig files for Claude, Cursor and VS Code\n\nClaude Code\n\nRun in your terminal.\n\nclaude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run\n\nCursor\n\nAdd to ~/.cursor/mcp.json, or .cursor/mcp.json in your project.\n\n{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}\n\nVS Code\n\nRun in your terminal, or add the server to .vscode/mcp.json.\n\ncode --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'",
+      "installUrl": "vscode:mcp/install?%7B%22name%22%3A%22agentopia-trust-score%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fagentopia-trust-score.mcpize.run%22%7D",
+      "installConfig": {
+        "name": "agentopia-trust-score",
+        "type": "http",
+        "url": "https://agentopia-trust-score.mcpize.run"
+      },
+      "browserResult": "passed",
+      "clientExecution": "not tested by this script"
+    },
+    {
+      "label": "Antigravity",
+      "copies": [
+        {
+          "name": "Copy command",
+          "value": "agy mcp add agentopia-trust-score https://agentopia-trust-score.mcpize.run",
+          "matchesDisplay": true
+        },
+        {
+          "name": "Copy config",
+          "value": "{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"serverUrl\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+          "matchesDisplay": true
+        }
+      ],
+      "links": [
+        {
+          "text": "Try in browser",
+          "href": "https://mcpize.com/mcp/agentopia-trust-score/playground"
+        },
+        {
+          "text": "API Docs",
+          "href": "https://mcpize.com/mcp/agentopia-trust-score/api"
+        }
+      ],
+      "codes": [
+        "agy mcp add agentopia-trust-score https://agentopia-trust-score.mcpize.run",
+        "{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"serverUrl\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+        "claude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run",
+        "{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+        "code --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'"
+      ],
+      "issues": [],
+      "text": "Connect Agentopia Trust Score\n\nPick where you'll use it. We'll show the one step you need.\n\nTry in browser\nAPI Docs\nClaude\nCodex\nCursor\nVS\nVS Code\nAg\nAntigravity\nChatGPT\nCopilot CLI\nDevin Desktop\nCline\nZ\nZed\nOpenCode\nGemini CLI\nK\nKiro\nTerminal\nCode\n1\nAdd it to Antigravity\nRun this in your terminal\nterminal\nagy mcp add agentopia-trust-score https://agentopia-trust-score.mcpize.run\nManual setup & config\nPaste this JSON config\nJSON\nCopied\n{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"serverUrl\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}\n\nConfig file: ~/.gemini/config/mcp_config.json (global) or .agents/mcp_config.json (project). In the app: ⋯ → MCP Servers → Manage MCP Servers → View raw config\n\nAntigravity requires the \"serverUrl\" key for remote servers\n\nConfig files for Claude, Cursor and VS Code\n\nClaude Code\n\nRun in your terminal.\n\nclaude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run\n\nCursor\n\nAdd to ~/.cursor/mcp.json, or .cursor/mcp.json in your project.\n\n{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}\n\nVS Code\n\nRun in your terminal, or add the server to .vscode/mcp.json.\n\ncode --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'",
+      "browserResult": "passed",
+      "clientExecution": "not tested by this script"
+    },
+    {
+      "label": "ChatGPT",
+      "copies": [
+        {
+          "name": "Copy server URL",
+          "value": "https://agentopia-trust-score.mcpize.run",
+          "matchesDisplay": true
+        }
+      ],
+      "links": [
+        {
+          "text": "Try in browser",
+          "href": "https://mcpize.com/mcp/agentopia-trust-score/playground"
+        },
+        {
+          "text": "API Docs",
+          "href": "https://mcpize.com/mcp/agentopia-trust-score/api"
+        },
+        {
+          "text": "Open ChatGPT Plugins",
+          "href": "https://chatgpt.com/plugins"
+        }
+      ],
+      "codes": [
+        "claude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run",
+        "{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+        "code --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'"
+      ],
+      "issues": [],
+      "text": "Connect Agentopia Trust Score\n\nPick where you'll use it. We'll show the one step you need.\n\nTry in browser\nAPI Docs\nClaude\nCodex\nCursor\nVS\nVS Code\nAg\nAntigravity\nChatGPT\nCopilot CLI\nDevin Desktop\nCline\nZ\nZed\nOpenCode\nGemini CLI\nK\nKiro\nTerminal\nCode\n1\nAdd it to ChatGPT\n1\n\nOpen Plugins in ChatGPT on the web, click +, then Add custom MCP server.\n\nOpen ChatGPT Plugins\n2\n\nName it Agentopia Trust Score and paste this Server URL.\n\nhttps://agentopia-trust-score.mcpize.run\n3\n\nSet Authentication to OAuth and click Create.\n\n4\n\nInstall the plugin and sign in with MCPize when ChatGPT asks.\n\nChatGPT signs in with OAuth, so you never paste an API key. Custom MCP servers need a paid plan and work on chatgpt.com.\n\nConfig files for Claude, Cursor and VS Code\n\nClaude Code\n\nRun in your terminal.\n\nclaude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run\n\nCursor\n\nAdd to ~/.cursor/mcp.json, or .cursor/mcp.json in your project.\n\n{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}\n\nVS Code\n\nRun in your terminal, or add the server to .vscode/mcp.json.\n\ncode --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'",
+      "browserResult": "passed",
+      "clientExecution": "not tested by this script"
+    },
+    {
+      "label": "Copilot CLI",
+      "copies": [
+        {
+          "name": "Copy command",
+          "value": "copilot mcp add --transport http agentopia-trust-score https://agentopia-trust-score.mcpize.run",
+          "matchesDisplay": true
+        },
+        {
+          "name": "Copy config",
+          "value": "{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"type\": \"http\",\n      \"url\": \"https://agentopia-trust-score.mcpize.run\",\n      \"tools\": [\"*\"]\n    }\n  }\n}",
+          "matchesDisplay": true
+        }
+      ],
+      "links": [
+        {
+          "text": "Try in browser",
+          "href": "https://mcpize.com/mcp/agentopia-trust-score/playground"
+        },
+        {
+          "text": "API Docs",
+          "href": "https://mcpize.com/mcp/agentopia-trust-score/api"
+        }
+      ],
+      "codes": [
+        "copilot mcp add --transport http agentopia-trust-score https://agentopia-trust-score.mcpize.run",
+        "{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"type\": \"http\",\n      \"url\": \"https://agentopia-trust-score.mcpize.run\",\n      \"tools\": [\"*\"]\n    }\n  }\n}",
+        "claude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run",
+        "{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+        "code --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'"
+      ],
+      "issues": [],
+      "text": "Connect Agentopia Trust Score\n\nPick where you'll use it. We'll show the one step you need.\n\nTry in browser\nAPI Docs\nClaude\nCodex\nCursor\nVS\nVS Code\nAg\nAntigravity\nChatGPT\nCopilot CLI\nDevin Desktop\nCline\nZ\nZed\nOpenCode\nGemini CLI\nK\nKiro\nTerminal\nCode\n1\nAdd it to Copilot CLI\nRun this in your terminal\nterminal\ncopilot mcp add --transport http agentopia-trust-score https://agentopia-trust-score.mcpize.run\nManual setup & config\nPaste this JSON config\nJSON\n{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"type\": \"http\",\n      \"url\": \"https://agentopia-trust-score.mcpize.run\",\n      \"tools\": [\"*\"]\n    }\n  }\n}\n\nConfig file: ~/.copilot/mcp-config.json\n\nAdd this to your GitHub Copilot CLI configuration\n\nConfig files for Claude, Cursor and VS Code\n\nClaude Code\n\nRun in your terminal.\n\nclaude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run\n\nCursor\n\nAdd to ~/.cursor/mcp.json, or .cursor/mcp.json in your project.\n\n{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}\n\nVS Code\n\nRun in your terminal, or add the server to .vscode/mcp.json.\n\ncode --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'",
+      "browserResult": "passed",
+      "clientExecution": "not tested by this script"
+    },
+    {
+      "label": "Devin Desktop",
+      "copies": [
+        {
+          "name": "Copy config",
+          "value": "{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+          "matchesDisplay": true
+        }
+      ],
+      "links": [
+        {
+          "text": "Try in browser",
+          "href": "https://mcpize.com/mcp/agentopia-trust-score/playground"
+        },
+        {
+          "text": "API Docs",
+          "href": "https://mcpize.com/mcp/agentopia-trust-score/api"
+        }
+      ],
+      "codes": [
+        "{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+        "claude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run",
+        "{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+        "code --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'"
+      ],
+      "issues": [],
+      "text": "Connect Agentopia Trust Score\n\nPick where you'll use it. We'll show the one step you need.\n\nTry in browser\nAPI Docs\nClaude\nCodex\nCursor\nVS\nVS Code\nAg\nAntigravity\nChatGPT\nCopilot CLI\nDevin Desktop\nCline\nZ\nZed\nOpenCode\nGemini CLI\nK\nKiro\nTerminal\nCode\n1\nAdd it to Devin Desktop\nJSON\n{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}\n\nConfig file: ~/.config/devin/mcp_config.json (Windows: %APPDATA%\\devin\\mcp_config.json). Older Windsurf: ~/.codeium/windsurf/mcp_config.json\n\nDevin Desktop is the new name for Windsurf\n\nConfig files for Claude, Cursor and VS Code\n\nClaude Code\n\nRun in your terminal.\n\nclaude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run\n\nCursor\n\nAdd to ~/.cursor/mcp.json, or .cursor/mcp.json in your project.\n\n{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}\n\nVS Code\n\nRun in your terminal, or add the server to .vscode/mcp.json.\n\ncode --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'",
+      "browserResult": "passed",
+      "clientExecution": "not tested by this script"
+    },
+    {
+      "label": "Cline",
+      "copies": [
+        {
+          "name": "Copy command",
+          "value": "cline mcp add agentopia-trust-score https://agentopia-trust-score.mcpize.run --transport http --yes",
+          "matchesDisplay": true
+        },
+        {
+          "name": "Copy config",
+          "value": "{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"type\": \"streamableHttp\",\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+          "matchesDisplay": true
+        }
+      ],
+      "links": [
+        {
+          "text": "Try in browser",
+          "href": "https://mcpize.com/mcp/agentopia-trust-score/playground"
+        },
+        {
+          "text": "API Docs",
+          "href": "https://mcpize.com/mcp/agentopia-trust-score/api"
+        }
+      ],
+      "codes": [
+        "cline mcp add agentopia-trust-score https://agentopia-trust-score.mcpize.run --transport http --yes",
+        "{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"type\": \"streamableHttp\",\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+        "claude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run",
+        "{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+        "code --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'"
+      ],
+      "issues": [],
+      "text": "Connect Agentopia Trust Score\n\nPick where you'll use it. We'll show the one step you need.\n\nTry in browser\nAPI Docs\nClaude\nCodex\nCursor\nVS\nVS Code\nAg\nAntigravity\nChatGPT\nCopilot CLI\nDevin Desktop\nCline\nZ\nZed\nOpenCode\nGemini CLI\nK\nKiro\nTerminal\nCode\n1\nAdd it to Cline\nRun this in your terminal\nterminal\ncline mcp add agentopia-trust-score https://agentopia-trust-score.mcpize.run --transport http --yes\nManual setup & config\nPaste this JSON config\nJSON\n{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"type\": \"streamableHttp\",\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}\n\nConfig file: Cline extension → MCP Servers → Configure (cline_mcp_settings.json)\n\nAdd this to your Cline configuration\n\nConfig files for Claude, Cursor and VS Code\n\nClaude Code\n\nRun in your terminal.\n\nclaude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run\n\nCursor\n\nAdd to ~/.cursor/mcp.json, or .cursor/mcp.json in your project.\n\n{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}\n\nVS Code\n\nRun in your terminal, or add the server to .vscode/mcp.json.\n\ncode --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'",
+      "browserResult": "passed",
+      "clientExecution": "not tested by this script"
+    },
+    {
+      "label": "Zed",
+      "copies": [
+        {
+          "name": "Copy config",
+          "value": "{\n  \"context_servers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+          "matchesDisplay": true
+        }
+      ],
+      "links": [
+        {
+          "text": "Try in browser",
+          "href": "https://mcpize.com/mcp/agentopia-trust-score/playground"
+        },
+        {
+          "text": "API Docs",
+          "href": "https://mcpize.com/mcp/agentopia-trust-score/api"
+        }
+      ],
+      "codes": [
+        "{\n  \"context_servers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+        "claude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run",
+        "{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+        "code --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'"
+      ],
+      "issues": [],
+      "text": "Connect Agentopia Trust Score\n\nPick where you'll use it. We'll show the one step you need.\n\nTry in browser\nAPI Docs\nClaude\nCodex\nCursor\nVS\nVS Code\nAg\nAntigravity\nChatGPT\nCopilot CLI\nDevin Desktop\nCline\nZ\nZed\nOpenCode\nGemini CLI\nK\nKiro\nTerminal\nCode\n1\nAdd it to Zed\nJSON\n{\n  \"context_servers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}\n\nConfig file: ~/.config/zed/settings.json → \"context_servers\" key\n\nPaste under the \"context_servers\" key in settings.json\n\nConfig files for Claude, Cursor and VS Code\n\nClaude Code\n\nRun in your terminal.\n\nclaude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run\n\nCursor\n\nAdd to ~/.cursor/mcp.json, or .cursor/mcp.json in your project.\n\n{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}\n\nVS Code\n\nRun in your terminal, or add the server to .vscode/mcp.json.\n\ncode --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'",
+      "browserResult": "passed",
+      "clientExecution": "not tested by this script"
+    },
+    {
+      "label": "OpenCode",
+      "copies": [
+        {
+          "name": "Copy command",
+          "value": "opencode mcp add agentopia-trust-score --global --url https://agentopia-trust-score.mcpize.run",
+          "matchesDisplay": true
+        },
+        {
+          "name": "Copy config",
+          "value": "{\n  \"$schema\": \"https://opencode.ai/config.json\",\n  \"mcp\": {\n    \"agentopia-trust-score\": {\n      \"type\": \"remote\",\n      \"url\": \"https://agentopia-trust-score.mcpize.run\",\n      \"enabled\": true\n    }\n  }\n}",
+          "matchesDisplay": true
+        }
+      ],
+      "links": [
+        {
+          "text": "Try in browser",
+          "href": "https://mcpize.com/mcp/agentopia-trust-score/playground"
+        },
+        {
+          "text": "API Docs",
+          "href": "https://mcpize.com/mcp/agentopia-trust-score/api"
+        }
+      ],
+      "codes": [
+        "opencode mcp add agentopia-trust-score --global --url https://agentopia-trust-score.mcpize.run",
+        "{\n  \"$schema\": \"https://opencode.ai/config.json\",\n  \"mcp\": {\n    \"agentopia-trust-score\": {\n      \"type\": \"remote\",\n      \"url\": \"https://agentopia-trust-score.mcpize.run\",\n      \"enabled\": true\n    }\n  }\n}",
+        "claude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run",
+        "{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+        "code --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'"
+      ],
+      "issues": [],
+      "text": "Connect Agentopia Trust Score\n\nPick where you'll use it. We'll show the one step you need.\n\nTry in browser\nAPI Docs\nClaude\nCodex\nCursor\nVS\nVS Code\nAg\nAntigravity\nChatGPT\nCopilot CLI\nDevin Desktop\nCline\nZ\nZed\nOpenCode\nGemini CLI\nK\nKiro\nTerminal\nCode\n1\nAdd it to OpenCode\nRun this in your terminal\nterminal\nopencode mcp add agentopia-trust-score --global --url https://agentopia-trust-score.mcpize.run\nManual setup & config\nPaste this JSON config\nJSON\n{\n  \"$schema\": \"https://opencode.ai/config.json\",\n  \"mcp\": {\n    \"agentopia-trust-score\": {\n      \"type\": \"remote\",\n      \"url\": \"https://agentopia-trust-score.mcpize.run\",\n      \"enabled\": true\n    }\n  }\n}\n\nConfig file: ~/.config/opencode/opencode.json (or project opencode.json / opencode.jsonc)\n\nAdd this to your OpenCode configuration\n\nConfig files for Claude, Cursor and VS Code\n\nClaude Code\n\nRun in your terminal.\n\nclaude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run\n\nCursor\n\nAdd to ~/.cursor/mcp.json, or .cursor/mcp.json in your project.\n\n{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}\n\nVS Code\n\nRun in your terminal, or add the server to .vscode/mcp.json.\n\ncode --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'",
+      "browserResult": "passed",
+      "clientExecution": "not tested by this script"
+    },
+    {
+      "label": "Gemini CLI",
+      "copies": [
+        {
+          "name": "Copy command",
+          "value": "gemini mcp add -s user --transport http agentopia-trust-score https://agentopia-trust-score.mcpize.run",
+          "matchesDisplay": true
+        },
+        {
+          "name": "Copy config",
+          "value": "{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"type\": \"http\",\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+          "matchesDisplay": true
+        }
+      ],
+      "links": [
+        {
+          "text": "Try in browser",
+          "href": "https://mcpize.com/mcp/agentopia-trust-score/playground"
+        },
+        {
+          "text": "API Docs",
+          "href": "https://mcpize.com/mcp/agentopia-trust-score/api"
+        }
+      ],
+      "codes": [
+        "gemini mcp add -s user --transport http agentopia-trust-score https://agentopia-trust-score.mcpize.run",
+        "{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"type\": \"http\",\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+        "claude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run",
+        "{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+        "code --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'"
+      ],
+      "issues": [],
+      "text": "Connect Agentopia Trust Score\n\nPick where you'll use it. We'll show the one step you need.\n\nTry in browser\nAPI Docs\nClaude\nCodex\nCursor\nVS\nVS Code\nAg\nAntigravity\nChatGPT\nCopilot CLI\nDevin Desktop\nCline\nZ\nZed\nOpenCode\nGemini CLI\nK\nKiro\nTerminal\nCode\n1\nAdd it to Gemini CLI\nRun this in your terminal\nterminal\nCopied\ngemini mcp add -s user --transport http agentopia-trust-score https://agentopia-trust-score.mcpize.run\nManual setup & config\nPaste this JSON config\nJSON\nCopied\n{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"type\": \"http\",\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}\n\nConfig file: ~/.gemini/settings.json → \"mcpServers\" key\n\nAdd this to your Gemini CLI settings\n\nConfig files for Claude, Cursor and VS Code\n\nClaude Code\n\nRun in your terminal.\n\nclaude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run\n\nCursor\n\nAdd to ~/.cursor/mcp.json, or .cursor/mcp.json in your project.\n\n{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}\n\nVS Code\n\nRun in your terminal, or add the server to .vscode/mcp.json.\n\ncode --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'",
+      "browserResult": "passed",
+      "clientExecution": "not tested by this script"
+    },
+    {
+      "label": "Kiro",
+      "copies": [
+        {
+          "name": "Copy config",
+          "value": "{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+          "matchesDisplay": true
+        }
+      ],
+      "links": [
+        {
+          "text": "Try in browser",
+          "href": "https://mcpize.com/mcp/agentopia-trust-score/playground"
+        },
+        {
+          "text": "API Docs",
+          "href": "https://mcpize.com/mcp/agentopia-trust-score/api"
+        }
+      ],
+      "codes": [
+        "{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+        "claude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run",
+        "{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+        "code --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'"
+      ],
+      "issues": [],
+      "text": "Connect Agentopia Trust Score\n\nPick where you'll use it. We'll show the one step you need.\n\nTry in browser\nAPI Docs\nClaude\nCodex\nCursor\nVS\nVS Code\nAg\nAntigravity\nChatGPT\nCopilot CLI\nDevin Desktop\nCline\nZ\nZed\nOpenCode\nGemini CLI\nK\nKiro\nTerminal\nCode\n1\nAdd it to Kiro\n\nKiro opens and adds this server in one click.\n\nInstall in Kiro\nManual setup & config\nPaste this JSON config\nJSON\nCopied\n{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}\n\nConfig file: ~/.kiro/settings/mcp.json (user) or .kiro/settings/mcp.json (workspace)\n\nAdd this to your Kiro MCP configuration\n\nConfig files for Claude, Cursor and VS Code\n\nClaude Code\n\nRun in your terminal.\n\nclaude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run\n\nCursor\n\nAdd to ~/.cursor/mcp.json, or .cursor/mcp.json in your project.\n\n{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}\n\nVS Code\n\nRun in your terminal, or add the server to .vscode/mcp.json.\n\ncode --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'",
+      "installUrl": "https://kiro.dev/launch/mcp/add?name=agentopia-trust-score&config=%7B%22url%22%3A%22https%3A%2F%2Fagentopia-trust-score.mcpize.run%22%2C%22disabled%22%3Afalse%2C%22autoApprove%22%3A%5B%5D%7D",
+      "installConfig": {
+        "url": "https://agentopia-trust-score.mcpize.run",
+        "disabled": false,
+        "autoApprove": []
+      },
+      "browserResult": "passed",
+      "clientExecution": "not tested by this script"
+    }
+  ],
+  "pages": [
+    {
+      "label": "Terminal",
+      "text": "Connect Agentopia Trust Score\n\nPick where you'll use it. We'll show the one step you need.\n\nTry in browser\nAPI Docs\nClaude\nCodex\nCursor\nVS\nVS Code\nAg\nAntigravity\nChatGPT\nCopilot CLI\nDevin Desktop\nCline\nZ\nZed\nOpenCode\nGemini CLI\nK\nKiro\nTerminal\nCode\n1\nRun it from the terminal\nAdd it to your MCP client\nterminal\n# Asks which client to set up\nnpx mcpize install agentopia-trust-score\n\n# Or name it: claude-code, codex, cursor, vscode, claude-desktop\nnpx mcpize install agentopia-trust-score --client cursor\nCall a tool\nterminal\n# Call a tool\nnpx mcpize run agentopia-trust-score/get_trust_score -s endpoint=https://mcp.weather-service.com/v1/discovery\nMore commands\nList tools\nterminal\n# List available tools\nnpx mcpize run agentopia-trust-score --list\nPipe to jq\nterminal\n# Pipe JSON output to jq\nnpx mcpize run agentopia-trust-score/get_trust_score -s endpoint=https://mcp.weather-service.com/v1/discovery --json | jq '.data'\nDry-run preview\nterminal\n# Preview request without executing\nnpx mcpize run agentopia-trust-score/get_trust_score -s endpoint=https://mcp.weather-service.com/v1/discovery --dry-run\nUse inside Claude Skills\nterminal\n#!/bin/bash\n# ~/.claude/skills/agentopia-trust-score-call.sh\nRESULT=$(npx mcpize run agentopia-trust-score/get_trust_score -s endpoint=https://mcp.weather-service.com/v1/discovery --json)\necho \"$RESULT\" | jq '.data'\nLearn more about the mcpize CLI →\nConfig files for Claude, Cursor and VS Code\n\nClaude Code\n\nRun in your terminal.\n\nclaude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run\n\nCursor\n\nAdd to ~/.cursor/mcp.json, or .cursor/mcp.json in your project.\n\n{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}\n\nVS Code\n\nRun in your terminal, or add the server to .vscode/mcp.json.\n\ncode --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'",
+      "copies": [
+        {
+          "language": null,
+          "name": "Copy command",
+          "value": "# Asks which client to set up\nnpx mcpize install agentopia-trust-score\n\n# Or name it: claude-code, codex, cursor, vscode, claude-desktop\nnpx mcpize install agentopia-trust-score --client cursor",
+          "matchesDisplay": true,
+          "displayedCode": [
+            "# Asks which client to set up\nnpx mcpize install agentopia-trust-score\n\n# Or name it: claude-code, codex, cursor, vscode, claude-desktop\nnpx mcpize install agentopia-trust-score --client cursor",
+            "# Call a tool\nnpx mcpize run agentopia-trust-score/get_trust_score -s endpoint=https://mcp.weather-service.com/v1/discovery",
+            "# List available tools\nnpx mcpize run agentopia-trust-score --list",
+            "# Pipe JSON output to jq\nnpx mcpize run agentopia-trust-score/get_trust_score -s endpoint=https://mcp.weather-service.com/v1/discovery --json | jq '.data'",
+            "# Preview request without executing\nnpx mcpize run agentopia-trust-score/get_trust_score -s endpoint=https://mcp.weather-service.com/v1/discovery --dry-run",
+            "#!/bin/bash\n# ~/.claude/skills/agentopia-trust-score-call.sh\nRESULT=$(npx mcpize run agentopia-trust-score/get_trust_score -s endpoint=https://mcp.weather-service.com/v1/discovery --json)\necho \"$RESULT\" | jq '.data'",
+            "claude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run",
+            "{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+            "code --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'"
+          ]
+        },
+        {
+          "language": null,
+          "name": "Copy command",
+          "value": "# Call a tool\nnpx mcpize run agentopia-trust-score/get_trust_score -s endpoint=https://mcp.weather-service.com/v1/discovery",
+          "matchesDisplay": true,
+          "displayedCode": [
+            "# Asks which client to set up\nnpx mcpize install agentopia-trust-score\n\n# Or name it: claude-code, codex, cursor, vscode, claude-desktop\nnpx mcpize install agentopia-trust-score --client cursor",
+            "# Call a tool\nnpx mcpize run agentopia-trust-score/get_trust_score -s endpoint=https://mcp.weather-service.com/v1/discovery",
+            "# List available tools\nnpx mcpize run agentopia-trust-score --list",
+            "# Pipe JSON output to jq\nnpx mcpize run agentopia-trust-score/get_trust_score -s endpoint=https://mcp.weather-service.com/v1/discovery --json | jq '.data'",
+            "# Preview request without executing\nnpx mcpize run agentopia-trust-score/get_trust_score -s endpoint=https://mcp.weather-service.com/v1/discovery --dry-run",
+            "#!/bin/bash\n# ~/.claude/skills/agentopia-trust-score-call.sh\nRESULT=$(npx mcpize run agentopia-trust-score/get_trust_score -s endpoint=https://mcp.weather-service.com/v1/discovery --json)\necho \"$RESULT\" | jq '.data'",
+            "claude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run",
+            "{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+            "code --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'"
+          ]
+        },
+        {
+          "language": null,
+          "name": "Copy command",
+          "value": "# List available tools\nnpx mcpize run agentopia-trust-score --list",
+          "matchesDisplay": true,
+          "displayedCode": [
+            "# Asks which client to set up\nnpx mcpize install agentopia-trust-score\n\n# Or name it: claude-code, codex, cursor, vscode, claude-desktop\nnpx mcpize install agentopia-trust-score --client cursor",
+            "# Call a tool\nnpx mcpize run agentopia-trust-score/get_trust_score -s endpoint=https://mcp.weather-service.com/v1/discovery",
+            "# List available tools\nnpx mcpize run agentopia-trust-score --list",
+            "# Pipe JSON output to jq\nnpx mcpize run agentopia-trust-score/get_trust_score -s endpoint=https://mcp.weather-service.com/v1/discovery --json | jq '.data'",
+            "# Preview request without executing\nnpx mcpize run agentopia-trust-score/get_trust_score -s endpoint=https://mcp.weather-service.com/v1/discovery --dry-run",
+            "#!/bin/bash\n# ~/.claude/skills/agentopia-trust-score-call.sh\nRESULT=$(npx mcpize run agentopia-trust-score/get_trust_score -s endpoint=https://mcp.weather-service.com/v1/discovery --json)\necho \"$RESULT\" | jq '.data'",
+            "claude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run",
+            "{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+            "code --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'"
+          ]
+        },
+        {
+          "language": null,
+          "name": "Copy command",
+          "value": "# Pipe JSON output to jq\nnpx mcpize run agentopia-trust-score/get_trust_score -s endpoint=https://mcp.weather-service.com/v1/discovery --json | jq '.data'",
+          "matchesDisplay": true,
+          "displayedCode": [
+            "# Asks which client to set up\nnpx mcpize install agentopia-trust-score\n\n# Or name it: claude-code, codex, cursor, vscode, claude-desktop\nnpx mcpize install agentopia-trust-score --client cursor",
+            "# Call a tool\nnpx mcpize run agentopia-trust-score/get_trust_score -s endpoint=https://mcp.weather-service.com/v1/discovery",
+            "# List available tools\nnpx mcpize run agentopia-trust-score --list",
+            "# Pipe JSON output to jq\nnpx mcpize run agentopia-trust-score/get_trust_score -s endpoint=https://mcp.weather-service.com/v1/discovery --json | jq '.data'",
+            "# Preview request without executing\nnpx mcpize run agentopia-trust-score/get_trust_score -s endpoint=https://mcp.weather-service.com/v1/discovery --dry-run",
+            "#!/bin/bash\n# ~/.claude/skills/agentopia-trust-score-call.sh\nRESULT=$(npx mcpize run agentopia-trust-score/get_trust_score -s endpoint=https://mcp.weather-service.com/v1/discovery --json)\necho \"$RESULT\" | jq '.data'",
+            "claude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run",
+            "{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+            "code --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'"
+          ]
+        },
+        {
+          "language": null,
+          "name": "Copy command",
+          "value": "# Preview request without executing\nnpx mcpize run agentopia-trust-score/get_trust_score -s endpoint=https://mcp.weather-service.com/v1/discovery --dry-run",
+          "matchesDisplay": true,
+          "displayedCode": [
+            "# Asks which client to set up\nnpx mcpize install agentopia-trust-score\n\n# Or name it: claude-code, codex, cursor, vscode, claude-desktop\nnpx mcpize install agentopia-trust-score --client cursor",
+            "# Call a tool\nnpx mcpize run agentopia-trust-score/get_trust_score -s endpoint=https://mcp.weather-service.com/v1/discovery",
+            "# List available tools\nnpx mcpize run agentopia-trust-score --list",
+            "# Pipe JSON output to jq\nnpx mcpize run agentopia-trust-score/get_trust_score -s endpoint=https://mcp.weather-service.com/v1/discovery --json | jq '.data'",
+            "# Preview request without executing\nnpx mcpize run agentopia-trust-score/get_trust_score -s endpoint=https://mcp.weather-service.com/v1/discovery --dry-run",
+            "#!/bin/bash\n# ~/.claude/skills/agentopia-trust-score-call.sh\nRESULT=$(npx mcpize run agentopia-trust-score/get_trust_score -s endpoint=https://mcp.weather-service.com/v1/discovery --json)\necho \"$RESULT\" | jq '.data'",
+            "claude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run",
+            "{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+            "code --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'"
+          ]
+        },
+        {
+          "language": null,
+          "name": "Copy command",
+          "value": "#!/bin/bash\n# ~/.claude/skills/agentopia-trust-score-call.sh\nRESULT=$(npx mcpize run agentopia-trust-score/get_trust_score -s endpoint=https://mcp.weather-service.com/v1/discovery --json)\necho \"$RESULT\" | jq '.data'",
+          "matchesDisplay": true,
+          "displayedCode": [
+            "# Asks which client to set up\nnpx mcpize install agentopia-trust-score\n\n# Or name it: claude-code, codex, cursor, vscode, claude-desktop\nnpx mcpize install agentopia-trust-score --client cursor",
+            "# Call a tool\nnpx mcpize run agentopia-trust-score/get_trust_score -s endpoint=https://mcp.weather-service.com/v1/discovery",
+            "# List available tools\nnpx mcpize run agentopia-trust-score --list",
+            "# Pipe JSON output to jq\nnpx mcpize run agentopia-trust-score/get_trust_score -s endpoint=https://mcp.weather-service.com/v1/discovery --json | jq '.data'",
+            "# Preview request without executing\nnpx mcpize run agentopia-trust-score/get_trust_score -s endpoint=https://mcp.weather-service.com/v1/discovery --dry-run",
+            "#!/bin/bash\n# ~/.claude/skills/agentopia-trust-score-call.sh\nRESULT=$(npx mcpize run agentopia-trust-score/get_trust_score -s endpoint=https://mcp.weather-service.com/v1/discovery --json)\necho \"$RESULT\" | jq '.data'",
+            "claude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run",
+            "{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+            "code --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Code",
+      "text": "Connect Agentopia Trust Score\n\nPick where you'll use it. We'll show the one step you need.\n\nTry in browser\nAPI Docs\nClaude\nCodex\nCursor\nVS\nVS Code\nAg\nAntigravity\nChatGPT\nCopilot CLI\nDevin Desktop\nCline\nZ\nZed\nOpenCode\nGemini CLI\nK\nKiro\nTerminal\nCode\n1\nCall it from your code\nTypeScript\nPython\ncURL\nAPI reference\nMCP Protocol\nREST API\ntypescript\n// Initialize MCP connection (Free Direct Access - No Auth)\nconst endpoint = \"https://agentopia-trust-score.mcpize.run\";\n\nconst headers = {\n  \"Content-Type\": \"application/json\",\n  \"Accept\": \"application/json, text/event-stream\",\n  \"MCP-Protocol-Version\": \"2025-11-25\"\n};\n\n// Step 1: Initialize connection\nconst initResponse = await fetch(endpoint, {\n  method: \"POST\",\n  headers,\n  body: JSON.stringify({\n    jsonrpc: \"2.0\",\n    id: 1,\n    method: \"initialize\",\n    params: {\n      protocolVersion: \"2025-11-25\",\n      capabilities: {},\n      clientInfo: { name: \"typescript-client\", version: \"1.0.0\" }\n    }\n  })\n});\n\nconst initResult = await initResponse.json();\nconsole.log(\"Server capabilities:\", initResult.result.capabilities);\n\n// Step 2: Send initialized notification (required by MCP spec)\nawait fetch(endpoint, {\n  method: \"POST\",\n  headers,\n  body: JSON.stringify({\n    jsonrpc: \"2.0\",\n    method: \"notifications/initialized\"\n  })\n});\n\n// Step 3: List available tools\nconst toolsResponse = await fetch(endpoint, {\n  method: \"POST\",\n  headers,\n  body: JSON.stringify({\n    jsonrpc: \"2.0\",\n    id: 2,\n    method: \"tools/list\",\n    params: {}\n  })\n});\n\nconst tools = await toolsResponse.json();\nconsole.log(\"Available tools:\", tools.result.tools);\n\n// Step 4: Call a tool\nconst callResponse = await fetch(endpoint, {\n  method: \"POST\",\n  headers,\n  body: JSON.stringify({\n    jsonrpc: \"2.0\",\n    id: 3,\n    method: \"tools/call\",\n    params: {\n      name: \"your-tool-name\",\n      arguments: { /* your args */ }\n    }\n  })\n});\n\nconst result = await callResponse.json();\nconsole.log(\"Tool result:\", result.result);\nConfig files for Claude, Cursor and VS Code\n\nClaude Code\n\nRun in your terminal.\n\nclaude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run\n\nCursor\n\nAdd to ~/.cursor/mcp.json, or .cursor/mcp.json in your project.\n\n{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}\n\nVS Code\n\nRun in your terminal, or add the server to .vscode/mcp.json.\n\ncode --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'",
+      "copies": [
+        {
+          "language": "TypeScript",
+          "name": "Copy code",
+          "value": "// Initialize MCP connection (Free Direct Access - No Auth)\nconst endpoint = \"https://agentopia-trust-score.mcpize.run\";\n\nconst headers = {\n  \"Content-Type\": \"application/json\",\n  \"Accept\": \"application/json, text/event-stream\",\n  \"MCP-Protocol-Version\": \"2025-11-25\"\n};\n\n// Step 1: Initialize connection\nconst initResponse = await fetch(endpoint, {\n  method: \"POST\",\n  headers,\n  body: JSON.stringify({\n    jsonrpc: \"2.0\",\n    id: 1,\n    method: \"initialize\",\n    params: {\n      protocolVersion: \"2025-11-25\",\n      capabilities: {},\n      clientInfo: { name: \"typescript-client\", version: \"1.0.0\" }\n    }\n  })\n});\n\nconst initResult = await initResponse.json();\nconsole.log(\"Server capabilities:\", initResult.result.capabilities);\n\n// Step 2: Send initialized notification (required by MCP spec)\nawait fetch(endpoint, {\n  method: \"POST\",\n  headers,\n  body: JSON.stringify({\n    jsonrpc: \"2.0\",\n    method: \"notifications/initialized\"\n  })\n});\n\n// Step 3: List available tools\nconst toolsResponse = await fetch(endpoint, {\n  method: \"POST\",\n  headers,\n  body: JSON.stringify({\n    jsonrpc: \"2.0\",\n    id: 2,\n    method: \"tools/list\",\n    params: {}\n  })\n});\n\nconst tools = await toolsResponse.json();\nconsole.log(\"Available tools:\", tools.result.tools);\n\n// Step 4: Call a tool\nconst callResponse = await fetch(endpoint, {\n  method: \"POST\",\n  headers,\n  body: JSON.stringify({\n    jsonrpc: \"2.0\",\n    id: 3,\n    method: \"tools/call\",\n    params: {\n      name: \"your-tool-name\",\n      arguments: { /* your args */ }\n    }\n  })\n});\n\nconst result = await callResponse.json();\nconsole.log(\"Tool result:\", result.result);",
+          "matchesDisplay": true,
+          "displayedCode": [
+            "// Initialize MCP connection (Free Direct Access - No Auth)\nconst endpoint = \"https://agentopia-trust-score.mcpize.run\";\n\nconst headers = {\n  \"Content-Type\": \"application/json\",\n  \"Accept\": \"application/json, text/event-stream\",\n  \"MCP-Protocol-Version\": \"2025-11-25\"\n};\n\n// Step 1: Initialize connection\nconst initResponse = await fetch(endpoint, {\n  method: \"POST\",\n  headers,\n  body: JSON.stringify({\n    jsonrpc: \"2.0\",\n    id: 1,\n    method: \"initialize\",\n    params: {\n      protocolVersion: \"2025-11-25\",\n      capabilities: {},\n      clientInfo: { name: \"typescript-client\", version: \"1.0.0\" }\n    }\n  })\n});\n\nconst initResult = await initResponse.json();\nconsole.log(\"Server capabilities:\", initResult.result.capabilities);\n\n// Step 2: Send initialized notification (required by MCP spec)\nawait fetch(endpoint, {\n  method: \"POST\",\n  headers,\n  body: JSON.stringify({\n    jsonrpc: \"2.0\",\n    method: \"notifications/initialized\"\n  })\n});\n\n// Step 3: List available tools\nconst toolsResponse = await fetch(endpoint, {\n  method: \"POST\",\n  headers,\n  body: JSON.stringify({\n    jsonrpc: \"2.0\",\n    id: 2,\n    method: \"tools/list\",\n    params: {}\n  })\n});\n\nconst tools = await toolsResponse.json();\nconsole.log(\"Available tools:\", tools.result.tools);\n\n// Step 4: Call a tool\nconst callResponse = await fetch(endpoint, {\n  method: \"POST\",\n  headers,\n  body: JSON.stringify({\n    jsonrpc: \"2.0\",\n    id: 3,\n    method: \"tools/call\",\n    params: {\n      name: \"your-tool-name\",\n      arguments: { /* your args */ }\n    }\n  })\n});\n\nconst result = await callResponse.json();\nconsole.log(\"Tool result:\", result.result);",
+            "claude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run",
+            "{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+            "code --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'"
+          ]
+        },
+        {
+          "language": "Python",
+          "name": "Copy code",
+          "value": "import httpx\nimport json\n\nendpoint = \"https://agentopia-trust-score.mcpize.run\"\n\nheaders = {\n    \"Content-Type\": \"application/json\",\n    \"Accept\": \"application/json, text/event-stream\",\n    \"MCP-Protocol-Version\": \"2025-11-25\"\n}\n\nasync def call_mcp_server():\n    async with httpx.AsyncClient() as client:\n        # Step 1: Initialize\n        init_response = await client.post(endpoint, headers=headers, json={\n            \"jsonrpc\": \"2.0\",\n            \"id\": 1,\n            \"method\": \"initialize\",\n            \"params\": {\n                \"protocolVersion\": \"2025-11-25\",\n                \"capabilities\": {},\n                \"clientInfo\": {\"name\": \"python-client\", \"version\": \"1.0.0\"}\n            }\n        })\n        init_result = init_response.json()\n        print(\"Server capabilities:\", init_result[\"result\"][\"capabilities\"])\n\n        # Step 2: Send initialized notification (required by MCP spec)\n        await client.post(endpoint, headers=headers, json={\n            \"jsonrpc\": \"2.0\",\n            \"method\": \"notifications/initialized\"\n        })\n\n        # Step 3: List tools\n        tools_response = await client.post(endpoint, headers=headers, json={\n            \"jsonrpc\": \"2.0\",\n            \"id\": 2,\n            \"method\": \"tools/list\",\n            \"params\": {}\n        })\n        tools = tools_response.json()\n        print(\"Available tools:\", tools[\"result\"][\"tools\"])\n\n        # Step 4: Call a tool\n        call_response = await client.post(endpoint, headers=headers, json={\n            \"jsonrpc\": \"2.0\",\n            \"id\": 3,\n            \"method\": \"tools/call\",\n            \"params\": {\n                \"name\": \"your-tool-name\",\n                \"arguments\": {}\n            }\n        })\n        result = call_response.json()\n        print(\"Tool result:\", result[\"result\"])\n\n# Run the async function\nimport asyncio\nasyncio.run(call_mcp_server())",
+          "matchesDisplay": true,
+          "displayedCode": [
+            "import httpx\nimport json\n\nendpoint = \"https://agentopia-trust-score.mcpize.run\"\n\nheaders = {\n    \"Content-Type\": \"application/json\",\n    \"Accept\": \"application/json, text/event-stream\",\n    \"MCP-Protocol-Version\": \"2025-11-25\"\n}\n\nasync def call_mcp_server():\n    async with httpx.AsyncClient() as client:\n        # Step 1: Initialize\n        init_response = await client.post(endpoint, headers=headers, json={\n            \"jsonrpc\": \"2.0\",\n            \"id\": 1,\n            \"method\": \"initialize\",\n            \"params\": {\n                \"protocolVersion\": \"2025-11-25\",\n                \"capabilities\": {},\n                \"clientInfo\": {\"name\": \"python-client\", \"version\": \"1.0.0\"}\n            }\n        })\n        init_result = init_response.json()\n        print(\"Server capabilities:\", init_result[\"result\"][\"capabilities\"])\n\n        # Step 2: Send initialized notification (required by MCP spec)\n        await client.post(endpoint, headers=headers, json={\n            \"jsonrpc\": \"2.0\",\n            \"method\": \"notifications/initialized\"\n        })\n\n        # Step 3: List tools\n        tools_response = await client.post(endpoint, headers=headers, json={\n            \"jsonrpc\": \"2.0\",\n            \"id\": 2,\n            \"method\": \"tools/list\",\n            \"params\": {}\n        })\n        tools = tools_response.json()\n        print(\"Available tools:\", tools[\"result\"][\"tools\"])\n\n        # Step 4: Call a tool\n        call_response = await client.post(endpoint, headers=headers, json={\n            \"jsonrpc\": \"2.0\",\n            \"id\": 3,\n            \"method\": \"tools/call\",\n            \"params\": {\n                \"name\": \"your-tool-name\",\n                \"arguments\": {}\n            }\n        })\n        result = call_response.json()\n        print(\"Tool result:\", result[\"result\"])\n\n# Run the async function\nimport asyncio\nasyncio.run(call_mcp_server())",
+            "claude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run",
+            "{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+            "code --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'"
+          ]
+        },
+        {
+          "language": "cURL",
+          "name": "Copy code",
+          "value": "# Step 1: Initialize connection (Free Direct Access - No Auth)\ncurl -X POST https://agentopia-trust-score.mcpize.run \\\n  -H \"Content-Type: application/json\" \\\n  -H \"Accept: application/json, text/event-stream\" \\\n  -H \"MCP-Protocol-Version: 2025-11-25\" \\\n  -d '{\n    \"jsonrpc\": \"2.0\",\n    \"id\": 1,\n    \"method\": \"initialize\",\n    \"params\": {\n      \"protocolVersion\": \"2025-11-25\",\n      \"capabilities\": {},\n      \"clientInfo\": {\"name\": \"curl\", \"version\": \"1.0.0\"}\n    }\n  }'\n\n# Step 2: Send initialized notification (required by MCP spec)\ncurl -X POST https://agentopia-trust-score.mcpize.run \\\n  -H \"Content-Type: application/json\" \\\n  -H \"MCP-Protocol-Version: 2025-11-25\" \\\n  -d '{\n    \"jsonrpc\": \"2.0\",\n    \"method\": \"notifications/initialized\"\n  }'\n\n# Step 3: List available tools\ncurl -X POST https://agentopia-trust-score.mcpize.run \\\n  -H \"Content-Type: application/json\" \\\n  -H \"Accept: application/json, text/event-stream\" \\\n  -H \"MCP-Protocol-Version: 2025-11-25\" \\\n  -d '{\n    \"jsonrpc\": \"2.0\",\n    \"id\": 2,\n    \"method\": \"tools/list\",\n    \"params\": {}\n  }'\n\n# Step 4: Call a tool\ncurl -X POST https://agentopia-trust-score.mcpize.run \\\n  -H \"Content-Type: application/json\" \\\n  -H \"Accept: application/json, text/event-stream\" \\\n  -H \"MCP-Protocol-Version: 2025-11-25\" \\\n  -d '{\n    \"jsonrpc\": \"2.0\",\n    \"id\": 3,\n    \"method\": \"tools/call\",\n    \"params\": {\n      \"name\": \"your-tool-name\",\n      \"arguments\": {}\n    }\n  }'",
+          "matchesDisplay": true,
+          "displayedCode": [
+            "# Step 1: Initialize connection (Free Direct Access - No Auth)\ncurl -X POST https://agentopia-trust-score.mcpize.run \\\n  -H \"Content-Type: application/json\" \\\n  -H \"Accept: application/json, text/event-stream\" \\\n  -H \"MCP-Protocol-Version: 2025-11-25\" \\\n  -d '{\n    \"jsonrpc\": \"2.0\",\n    \"id\": 1,\n    \"method\": \"initialize\",\n    \"params\": {\n      \"protocolVersion\": \"2025-11-25\",\n      \"capabilities\": {},\n      \"clientInfo\": {\"name\": \"curl\", \"version\": \"1.0.0\"}\n    }\n  }'\n\n# Step 2: Send initialized notification (required by MCP spec)\ncurl -X POST https://agentopia-trust-score.mcpize.run \\\n  -H \"Content-Type: application/json\" \\\n  -H \"MCP-Protocol-Version: 2025-11-25\" \\\n  -d '{\n    \"jsonrpc\": \"2.0\",\n    \"method\": \"notifications/initialized\"\n  }'\n\n# Step 3: List available tools\ncurl -X POST https://agentopia-trust-score.mcpize.run \\\n  -H \"Content-Type: application/json\" \\\n  -H \"Accept: application/json, text/event-stream\" \\\n  -H \"MCP-Protocol-Version: 2025-11-25\" \\\n  -d '{\n    \"jsonrpc\": \"2.0\",\n    \"id\": 2,\n    \"method\": \"tools/list\",\n    \"params\": {}\n  }'\n\n# Step 4: Call a tool\ncurl -X POST https://agentopia-trust-score.mcpize.run \\\n  -H \"Content-Type: application/json\" \\\n  -H \"Accept: application/json, text/event-stream\" \\\n  -H \"MCP-Protocol-Version: 2025-11-25\" \\\n  -d '{\n    \"jsonrpc\": \"2.0\",\n    \"id\": 3,\n    \"method\": \"tools/call\",\n    \"params\": {\n      \"name\": \"your-tool-name\",\n      \"arguments\": {}\n    }\n  }'",
+            "claude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run",
+            "{\n  \"mcpServers\": {\n    \"agentopia-trust-score\": {\n      \"url\": \"https://agentopia-trust-score.mcpize.run\"\n    }\n  }\n}",
+            "code --add-mcp '{\"name\":\"agentopia-trust-score\",\"type\":\"http\",\"url\":\"https://agentopia-trust-score.mcpize.run\"}'"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Try in browser",
+      "status": 200,
+      "url": "https://mcpize.com/mcp/agentopia-trust-score/playground",
+      "text": "MCPize\nMarketplace\nHosting\nGateway\nPublish MCP\nSign in\nGet Started\nHome\n/\nMarketplace\n/\nAgentopia Trust Score\n/\nPlayground\nSign in to use the playground\n\nCreate a free account to start testing tools, chatting with AI, and exploring resources.\n\nSign in\nChat\nTools\n1\nResources\nPrompts\nLogs\nCompare\nProvider\nMCPize\nModel\nAuto (Free)\nFree\nAgentopia Trust Score\nAdd Server\n\nAsk anything to test agentopia-trust-score's tools\n\nTry asking about:\n\nGet trust score\n\nCheck The Trust Score For The Weather-Mcp Server",
+      "contentResult": "sign-in required"
+    },
+    {
+      "label": "API Docs",
+      "status": 200,
+      "url": "https://mcpize.com/mcp/agentopia-trust-score/api",
+      "text": "MCPize\nMarketplace\nHosting\nGateway\nPublish MCP\nSign in\nGet Started\nHome\n/\nMarketplace\n/\nAgentopia Trust Score\n/\nREST API",
+      "contentResult": "tool documentation not rendered within 15 seconds"
+    }
+  ],
+  "errors": [],
+  "guidanceFindings": [
+    {
+      "platform": "Gemini CLI",
+      "issue": "Manual config lacks httpUrl; official Gemini documentation selects Streamable HTTP with httpUrl and SSE with url.",
+      "source": "https://geminicli.com/docs/tools/mcp-server/"
+    },
+    {
+      "platform": "Code",
+      "issue": "Generic your-tool-name placeholders need replacement with get_trust_score and endpoint arguments."
+    },
+    {
+      "platform": "Code",
+      "issue": "Samples omit the OAuth bearer token even though the gateway requires authentication."
+    }
+  ],
+  "installNavigationIntercepted": true,
+  "listingStatus": 200,
+  "browserVersion": "158.0.8127.109",
+  "initialText": "Connect Agentopia Trust Score\n\nPick where you'll use it. We'll show the one step you need.\n\nTry in browser\nAPI Docs\nClaude\nCodex\nCursor\nVS\nVS Code\n+9 more\nTerminal\nCode\n1\nAdd it to Claude\n\nOpens Claude with this server filled in as a custom connector. Click Add, then Connect and sign in with MCPize. Works on claude.ai, Claude Desktop and mobile.\n\nAdd to Claude\n\nOn Claude Team and Enterprise, only organization Owners can add custom connectors.\n\nUsing Claude Code?\nterminal\nclaude mcp add --transport http --scope user agentopia-trust-score https://agentopia-trust-score.mcpize.run\n\nOr let the MCPize CLI set it up.\n\n$ npx mcpize install agentopia-trust-score --client claude-code\nManual setup & config\nConfig files for Claude, Cursor and VS Code",
+  "auxiliaryLinks": [
+    {
+      "text": "Try in browser",
+      "href": "https://mcpize.com/mcp/agentopia-trust-score/playground"
+    },
+    {
+      "text": "API Docs",
+      "href": "https://mcpize.com/mcp/agentopia-trust-score/api"
+    },
+    {
+      "text": "Add to Claude",
+      "href": "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Agentopia+Trust+Score&connectorUrl=https%3A%2F%2Fagentopia-trust-score.mcpize.run"
+    }
+  ],
+  "mobile": {
+    "viewport": 390,
+    "document": 390,
+    "hash": ""
+  }
+}

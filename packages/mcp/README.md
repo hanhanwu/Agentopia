@@ -10,6 +10,11 @@ add the gateway URL and complete MCPize sign-in when prompted. The listing's
 MCPize gateway OAuth is separate. The initial CLI-created listing incorrectly
 defaulted to `api_key`; this metadata was corrected after publication.
 
+[December 10 connection validation](CONNECTION_VALIDATION.md) records current
+checks and known MCPize guidance defects. Both the root gateway URL and `/mcp`
+passed authenticated discovery. The public listing now explicitly says sign-in
+is required; MCPize's generated “No signup” banner still needs a platform fix.
+
 One tool, `get_trust_score`, assesses a public HTTPS MCP endpoint using the hosted
 Agentopia service and returns `{"trust_score": <0–100 or null>}`. A measured zero
 is preserved. Unavailable scores stay null. Scoring version is 2.3.
