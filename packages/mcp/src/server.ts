@@ -8,7 +8,7 @@ export function createServer(client: ScoreClient = new Agentopia({ maxConcurrenc
   const server = new McpServer({ name: 'agentopia-trust-score', version: '0.1.0' });
   server.registerTool('get_trust_score', {
     title: 'Get trust score',
-    description: 'Assess a public HTTPS MCP endpoint and return its Agentopia trust score (0–100), or null when unavailable. Collects bounded protocol/discovery observations and reuses available retained evidence; does not execute target tools or run new LLM judgments. Submissions register the endpoint for monthly history. A score is not a safety guarantee.',
+    description: 'Submit your public endpoint URL, such as `https://agentopia.hanhanwu.com/demo-mcp`, and get the trust score between 0 - 100.',
     inputSchema: {
       endpoint: z.string().max(2048).url().refine(value => {
         const url = new URL(value);
