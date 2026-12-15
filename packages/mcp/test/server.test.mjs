@@ -5,8 +5,8 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { RateLimitError } from 'agentopia-trust-sdk';
 import { createServer } from '../dist/server.js';
 
-async function connected(t, assess) {
-  const server = createServer({ assess });
+async function connected(t, assess, fetcher = () => { throw new Error('Unexpected website request'); }) {
+  const server = createServer({ assess }, fetcher);
   const client = new Client({ name: 'test-client', version: '1.0.0' });
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   await server.connect(serverTransport);
@@ -15,12 +15,14 @@ async function connected(t, assess) {
   return client;
 }
 
-test('initializes and advertises exactly get_trust_score without collecting', async t => {
+test('initializes and advertises both tools without collecting', async t => {
   const client = await connected(t, () => { throw new Error('Discovery must not assess'); });
   const { tools } = await client.listTools();
-  assert.deepEqual(tools.map(tool => tool.name), ['get_trust_score']);
-  assert.deepEqual(tools[0].inputSchema.required, ['endpoint']);
-  assert.equal(tools[0].annotations.readOnlyHint, false);
+  assert.deepEqual(tools.map(tool => tool.name), ['get_trust_score', '3_dimensional_analysis']);
+  for (const tool of tools) {
+    assert.deepEqual(tool.inputSchema.required, ['endpoint']);
+    assert.equal(tool.annotations.readOnlyHint, false);
+  }
 });
 
 for (const score of [83.8, 0, null]) {
@@ -42,10 +44,12 @@ for (const score of [83.8, 0, null]) {
 
 test('rejects invalid endpoint inputs before calling the backend', async t => {
   let calls = 0;
-  const client = await connected(t, async () => { calls++; });
-  for (const endpoint of ['http://example.com/mcp', 'https://user:secret@example.com/mcp', 'https://example.com/mcp#fragment', 'invalid']) {
-    const result = await client.callTool({ name: 'get_trust_score', arguments: { endpoint } });
-    assert.equal(result.isError, true);
+  const client = await connected(t, async () => { calls++; }, async () => { calls++; });
+  for (const name of ['get_trust_score', '3_dimensional_analysis']) {
+    for (const endpoint of ['http://example.com/mcp', 'https://user:secret@example.com/mcp', 'https://example.com/mcp#fragment', 'invalid']) {
+      const result = await client.callTool({ name, arguments: { endpoint } });
+      assert.equal(result.isError, true);
+    }
   }
   assert.equal(calls, 0);
 });
@@ -65,3 +69,103 @@ test('does not expose internal error messages', async t => {
   assert.equal(result.isError, true);
   assert.doesNotMatch(JSON.stringify(result), /private-token/);
 });
+
+const target = 'https://example.com/mcp';
+const exportId = 'd4d18973-c2eb-473e-b7c0-7700b6235ce3';
+const display = score => ({
+  score, ratio: (score ?? 0) / 100, maximum: 100, color: '#61c7ff',
+  rating: score === null ? null : score === 0 ? 'Poor' : 'Good',
+});
+
+function report(status, withRuntime = true) {
+  const card = (score, dynamic_status, guidance_status = 'available', fields = {}) => ({
+    score_display: display(score), dynamic_status, guidance_status, blocked: false,
+    positive_reasons: [], negative_reasons: [], assessment_notes: [], tips: [], ...fields,
+  });
+  const overall = display(55);
+  return { schema_version: '2.0', report: {
+    subject: { endpoint: target }, export_id: exportId, status: 'partial', explanations_status: status,
+    summary: { passed_rules: 1, failed_rules: 1, skipped_rules: 0, unknown_rules: 0 },
+    presentation: { score_display: overall, tips_version: '1.0', tips_gain: 0,
+      passed: [], failed: [], tips: [], passed_empty: '', failed_empty: '', tips_empty: '' },
+    v23: { version: '2.3', modes: {
+      static: { score_display: overall, dimensions: {
+        connection: card(55, 'not_selected', 'available', { positive_reasons: ['The endpoint responded.'] }),
+        interaction: card(60, 'not_selected'), security: card(50, 'not_selected'),
+      } },
+      combined: { score_display: overall, dimensions: {
+        connection: card(0, withRuntime ? 'partial' : 'unavailable', status === 'complete' ? 'available' : 'pending', {
+          negative_reasons: status === 'complete' ? ['The tool listing did not finish.'] : [],
+          tips: ['Verify that clients can list the tools.'],
+          ...(status === 'complete' ? { tips_gain: 4, tip_estimated_gains: [4] } : {}),
+          raw_evidence: 'private-evidence',
+        }),
+        interaction: card(75, 'static_only', 'available', { positive_reasons: ['The tools describe what they do.'] }),
+        security: card(null, 'unavailable', 'unavailable', { assessment_notes: ['More evidence is needed.'] }),
+      } },
+    } },
+  } };
+}
+
+const callAnalysis = client => client.callTool({ name: '3_dimensional_analysis', arguments: { endpoint: target } });
+const unexpectedScore = () => { throw new Error('Dimension analysis must use the website assessment'); };
+
+test('uses the website assessment once and returns guidance from the same saved report', async t => {
+  const requests = [];
+  const client = await connected(t, unexpectedScore, async (url, init) => {
+    assert.equal(url.origin, 'https://agentopia.hanhanwu.com');
+    assert.equal(init.method, 'POST');
+    assert.equal(init.redirect, 'error');
+    assert.ok(init.signal instanceof AbortSignal);
+    requests.push([url.pathname, JSON.parse(init.body)]);
+    return Response.json(report(requests.length === 1 ? 'pending' : 'complete'));
+  });
+  const result = await callAnalysis(client);
+  assert.equal(result.isError, undefined);
+  assert.deepEqual(requests, [
+    ['/api/trust-score/v1', { type: 'mcp', identifier: target, defer_explanations: true }],
+    ['/api/trust-score/v1/explanations', { export_id: exportId }],
+  ]);
+  const { dimensions } = result.structuredContent;
+  assert.deepEqual(dimensions.connection, {
+    score: 0, positive_reasons: [], negative_reasons: ['The tool listing did not finish.'],
+    assessment_notes: [], tips: ['Verify that clients can list the tools.'], estimated_overall_gain: 4,
+    guidance_status: 'available',
+  });
+  assert.equal(dimensions.capability.score, 75);
+  assert.deepEqual(dimensions.capability.positive_reasons, ['The tools describe what they do.']);
+  assert.equal(dimensions.security.score, null);
+  assert.deepEqual(dimensions.security.assessment_notes, ['More evidence is needed.']);
+  assert.deepEqual(JSON.parse(result.content[0].text), result.structuredContent);
+  assert.doesNotMatch(JSON.stringify(result), new RegExp(`${exportId}|private-evidence|interaction|static|combined`));
+});
+
+test('returns the website fallback score selection when runtime evidence is unavailable', async t => {
+  const client = await connected(t, unexpectedScore, async () => Response.json(report('complete', false)));
+  const result = await callAnalysis(client);
+  const { connection, capability, security } = result.structuredContent.dimensions;
+  assert.deepEqual([connection.score, capability.score, security.score], [55, 60, 50]);
+  assert.deepEqual(connection.positive_reasons, ['The endpoint responded.']);
+});
+
+for (const failure of ['timeout', 'changed score']) {
+  test(`keeps scores and available guidance after explanation polling fails with ${failure}`, async t => {
+    let calls = 0;
+    const client = await connected(t, unexpectedScore, async url => {
+      calls++;
+      if (!url.pathname.endsWith('/explanations')) return Response.json(report('pending'));
+      if (failure === 'timeout') throw new DOMException('Request timed out', 'TimeoutError');
+      const changed = report('complete');
+      changed.report.v23.modes.combined.dimensions.connection.score_display = display(55);
+      return Response.json(changed);
+    });
+    const result = await callAnalysis(client);
+    const { connection, capability } = result.structuredContent.dimensions;
+    assert.equal(connection.score, 0);
+    assert.equal(connection.guidance_status, 'unavailable');
+    assert.deepEqual(connection.tips, ['Verify that clients can list the tools.']);
+    assert.deepEqual(connection.negative_reasons, []);
+    assert.equal(capability.guidance_status, 'available');
+    assert.equal(calls, 2);
+  });
+}

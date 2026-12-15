@@ -15,17 +15,26 @@ checks and known MCPize guidance defects. Both the root gateway URL and `/mcp`
 passed authenticated discovery. The public listing now explicitly says sign-in
 is required; MCPize's generated “No signup” banner still needs a platform fix.
 
-One tool, `get_trust_score`, assesses a public HTTPS MCP endpoint using the hosted
-Agentopia service and returns `{"trust_score": <0–100 or null>}`. A measured zero
-is preserved. Unavailable scores stay null. Scoring version is 2.3.
+Both tools assess a public HTTPS MCP endpoint using the hosted Agentopia service.
+
+- `get_trust_score` returns `{"trust_score": <0–100 or null>}`.
+- `3_dimensional_analysis` returns `dimensions.connection`, `dimensions.capability`
+  and `dimensions.security` with their scores, positive and negative reasons,
+  assessment notes and improvement tips. When the website shows an estimated
+  increase in overall trust score points, the tool returns it as
+  `estimated_overall_gain`. If guidance is unavailable, the tool preserves scores
+  and any available guidance and marks affected dimensions with `guidance_status`.
+
+A measured zero is preserved. Unavailable scores stay null. Scoring version is 2.3.
 
 ```json
 {"endpoint":"https://example.com/mcp"}
 ```
 
 Assessment collects bounded protocol/discovery observations and reuses available
-retained evidence. It does not execute target tools, generate explanations or run
-new LLM judgments. Submissions register endpoints for monthly history. Retained
+retained evidence. `3_dimensional_analysis` requests the same explanations as the
+website and PDF. Neither tool executes target tools or runs new scoring judgments.
+Submissions register endpoints for monthly history. Retained
 judgments are not necessarily current; automatic evidence-age expiry is not yet
 implemented. A score is not a safety guarantee. Submit public endpoints without
 secrets in their URLs. Target authentication credentials are not supported.
@@ -102,8 +111,9 @@ If Codex asks permission to call the tool, approve it. Wait for the assessment t
 
 ## Local verification
 
-Requires Node.js 22.12 or newer. This directory is an independent deployment root;
-it installs the published Agentopia SDK rather than importing sibling sources.
+Requires Node.js 22.12 or newer. `get_trust_score` uses the published Agentopia
+SDK. The build copies the website's public report helpers into `src/public-contract`
+for the dimension analysis. MCPize receives these copies with the adapter source.
 
 ```bash
 cd packages/mcp
@@ -115,9 +125,11 @@ npm start
 The stateless Streamable HTTP endpoint is `/mcp`; health check is `/healthz`.
 The server binds to `0.0.0.0` on `$PORT` (default 8080). Only one protocol request
 runs at a time per instance; concurrent requests receive 429 with Retry-After.
-Assessment POSTs are never retried. Each SDK request times out after 120 seconds.
-The adapter calls `https://agentopia.hanhanwu.com/api/trust-score/v1/scores` and
-requires no scorer, database or LLM secrets. Existing gateway limits still apply.
+Assessment POSTs are never retried. Each tool has a 120-second backend deadline.
+The dimension analysis polls the website's explanations API using the same
+assessment reference for up to 45 seconds within that deadline. The adapter uses
+`https://agentopia.hanhanwu.com/api/trust-score/v1` and requires no scorer,
+database or LLM secrets. Existing gateway limits still apply.
 This beta endpoint has no application-level authentication; configure MCPize access
 and usage limits in its dashboard. Those limits do not protect the separate public
 Agentopia API. Scaling MCPize does not increase backend scoring capacity.
@@ -128,10 +140,11 @@ MCP clients omit Origin. Add only the actual MCPize playground origin if needed.
 
 ## MCPize release
 
-Run from this directory so only this adapter is uploaded:
+Run from this directory to test the adapter and prepare its public report helpers before upload.
 
 ```bash
 npx --no-install mcpize login
+npm test
 npx --no-install mcpize doctor
 npx --no-install mcpize deploy --yes --skip-wizard
 npx --no-install mcpize status
@@ -168,7 +181,7 @@ Suggested listing:
 - Description: **Get an MCP endpoint's Agentopia trust score across Connection,
   Capability and Security, using current protocol observations and available
   retained test evidence.**
-- Tool: `get_trust_score`
+- Tools: `get_trust_score` and `3_dimensional_analysis`
 - Initial access: free beta with bounded usage; no paid plan is needed to test.
 
 Deploying does not itself establish marketplace visibility. Check the listing
