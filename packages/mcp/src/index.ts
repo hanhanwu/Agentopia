@@ -1,7 +1,9 @@
+import { randomUUID } from 'node:crypto';
 import express from 'express';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { Agentopia } from 'agentopia-trust-sdk';
 import { createServer } from './server.js';
+import type { Diagnostic } from './diagnostics.js';
 
 const app = express();
 app.disable('x-powered-by');
@@ -12,6 +14,12 @@ let active = false;
 
 app.get('/healthz', (_request, response) => { response.json({ status: 'ok' }); });
 app.post('/mcp', async (request, response) => {
+  const requestId = randomUUID();
+  const started = performance.now();
+  const diagnostic: Diagnostic = (event, details) => console.info(JSON.stringify({
+    component: 'agentopia-mcp', request_id: requestId, event, elapsed_ms: Math.round(performance.now() - started), ...details,
+  }));
+  response.set('X-Request-Id', requestId);
   // Browser-origin access is explicit; ordinary remote MCP clients omit Origin.
   const origin = request.get('origin');
   const allowedOrigins = (process.env.MCP_ALLOWED_ORIGINS ?? '').split(',').filter(Boolean);
@@ -20,17 +28,24 @@ app.post('/mcp', async (request, response) => {
     return;
   }
   if (active) {
+    diagnostic('adapter_busy', { status: 429 });
     response.set('Retry-After', '2').status(429).json({ error: 'Server is busy. Try again shortly.' });
     return;
   }
   active = true;
-  const server = createServer(client);
-  const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
+  response.on('finish', () => {
+    if (response.statusCode >= 500) diagnostic('protocol_error', { status: response.statusCode });
+  });
   response.on('close', () => {
-    void transport.close().catch(() => {});
-    void server.close().catch(() => {});
+    if (!response.writableFinished) diagnostic('client_disconnected');
   });
   try {
+    const server = createServer(client, fetch, diagnostic);
+    const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
+    response.on('close', () => {
+      void transport.close().catch(() => {});
+      void server.close().catch(() => {});
+    });
     await server.connect(transport);
     await transport.handleRequest(request, response, request.body);
   } catch {

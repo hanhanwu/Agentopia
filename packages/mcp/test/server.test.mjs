@@ -5,8 +5,8 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { RateLimitError } from 'agentopia-trust-sdk';
 import { createServer } from '../dist/server.js';
 
-async function connected(t, assess, fetcher = () => { throw new Error('Unexpected website request'); }) {
-  const server = createServer({ assess }, fetcher);
+async function connected(t, assess, fetcher = () => { throw new Error('Unexpected website request'); }, diagnostic) {
+  const server = createServer({ assess }, fetcher, diagnostic);
   const client = new Client({ name: 'test-client', version: '1.0.0' });
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   await server.connect(serverTransport);
@@ -19,6 +19,8 @@ test('initializes and advertises both tools without collecting', async t => {
   const client = await connected(t, () => { throw new Error('Discovery must not assess'); });
   const { tools } = await client.listTools();
   assert.deepEqual(tools.map(tool => tool.name), ['get_trust_score', '3_dimensional_analysis']);
+  assert.match(tools[0].description, /use 3_dimensional_analysis by itself/);
+  assert.match(tools[1].description, /Do not also call get_trust_score/);
   for (const tool of tools) {
     assert.deepEqual(tool.inputSchema.required, ['endpoint']);
     assert.equal(tool.annotations.readOnlyHint, false);
@@ -110,6 +112,23 @@ function report(status, withRuntime = true) {
 const callAnalysis = client => client.callTool({ name: '3_dimensional_analysis', arguments: { endpoint: target } });
 const unexpectedScore = () => { throw new Error('Dimension analysis must use the website assessment'); };
 
+test('records an upstream assessment failure without a score fallback or sensitive inputs', async t => {
+  const diagnostics = [];
+  let calls = 0;
+  const client = await connected(t, unexpectedScore, async () => {
+    calls++;
+    return new Response('private upstream body', { status: 502 });
+  }, (event, details) => diagnostics.push({ event, ...details }));
+  const result = await callAnalysis(client);
+  assert.equal(result.isError, true);
+  assert.equal(calls, 1);
+  assert.deepEqual(diagnostics, [
+    { event: 'tool_started', tool: '3_dimensional_analysis' },
+    { event: 'tool_failed', tool: '3_dimensional_analysis', phase: 'assessment', reason: 'upstream_http', status: 502 },
+  ]);
+  assert.doesNotMatch(JSON.stringify(result), /private upstream body/);
+});
+
 test('uses the website assessment once and returns guidance from the same saved report', async t => {
   const requests = [];
   const client = await connected(t, unexpectedScore, async (url, init) => {
@@ -151,6 +170,7 @@ test('returns the website fallback score selection when runtime evidence is unav
 for (const failure of ['timeout', 'changed score']) {
   test(`keeps scores and available guidance after explanation polling fails with ${failure}`, async t => {
     let calls = 0;
+    const diagnostics = [];
     const client = await connected(t, unexpectedScore, async url => {
       calls++;
       if (!url.pathname.endsWith('/explanations')) return Response.json(report('pending'));
@@ -158,7 +178,7 @@ for (const failure of ['timeout', 'changed score']) {
       const changed = report('complete');
       changed.report.v23.modes.combined.dimensions.connection.score_display = display(55);
       return Response.json(changed);
-    });
+    }, (event, details) => diagnostics.push({ event, ...details }));
     const result = await callAnalysis(client);
     const { connection, capability } = result.structuredContent.dimensions;
     assert.equal(connection.score, 0);
@@ -167,5 +187,10 @@ for (const failure of ['timeout', 'changed score']) {
     assert.deepEqual(connection.negative_reasons, []);
     assert.equal(capability.guidance_status, 'available');
     assert.equal(calls, 2);
+    assert.deepEqual(diagnostics[1], {
+      event: 'guidance_failed', tool: '3_dimensional_analysis', phase: 'explanations',
+      reason: failure === 'timeout' ? 'timeout' : 'request_failed',
+    });
+    assert.equal(diagnostics[2].event, 'tool_completed');
   });
 }

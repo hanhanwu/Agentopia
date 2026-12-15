@@ -25,6 +25,9 @@ Both tools assess a public HTTPS MCP endpoint using the hosted Agentopia service
   `estimated_overall_gain`. If guidance is unavailable, the tool preserves scores
   and any available guidance and marks affected dimensions with `guidance_status`.
 
+Use `3_dimensional_analysis` by itself for a breakdown, including when troubleshooting
+a failed request. Calling `get_trust_score` separately starts another assessment.
+
 A measured zero is preserved. Unavailable scores stay null. Scoring version is 2.3.
 
 ```json
@@ -125,6 +128,9 @@ npm start
 The stateless Streamable HTTP endpoint is `/mcp`; health check is `/healthz`.
 The server binds to `0.0.0.0` on `$PORT` (default 8080). Only one protocol request
 runs at a time per instance; concurrent requests receive 429 with Retry-After.
+The adapter returns `X-Request-Id` on MCP POST responses. Its structured logs use
+that ID to correlate adapter, assessment and explanation events. Logs omit request
+arguments, assessed URLs, response bodies and raw error messages.
 Assessment POSTs are never retried. Each tool has a 120-second backend deadline.
 The dimension analysis polls the website's explanations API using the same
 assessment reference for up to 45 seconds within that deadline. The adapter uses
@@ -162,6 +168,9 @@ To verify the hosted service using the signed-in CLI account:
 ```bash
 MCP_SMOKE_URL=https://agentopia-trust-score.mcpize.run/mcp node scripts/smoke.mjs --assess --mcpize-auth
 ```
+
+Use `--analysis` to call only the dimension tool. Set `MCP_SMOKE_TARGET` to verify
+a specific endpoint in place of the owned demo.
 
 `listing.json` contains the reviewed marketplace text. After a successful hosted
 smoke check, `node scripts/publish-listing.mjs` saves that text and publishes the

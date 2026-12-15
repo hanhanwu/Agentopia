@@ -1,5 +1,6 @@
-import { RateLimitError } from 'agentopia-trust-sdk';
+import { AgentopiaError, RateLimitError } from 'agentopia-trust-sdk';
 import { z } from 'zod';
+import { failureDetails, type Diagnostic } from './diagnostics.js';
 import { fetchTrustReport, watchTrustExplanations } from './public-contract/trust-score.js';
 import { preferredTrustMode, type DimensionDisplay } from './public-contract/trust-v23.js';
 
@@ -39,7 +40,7 @@ function websiteTransport(fetcher: typeof fetch): typeof fetch {
     if (!response.ok) {
       await response.body?.cancel();
       if (response.status === 429) throw new RateLimitError(null);
-      throw new Error('Website assessment request failed.');
+      throw new AgentopiaError('Website assessment request failed.', { statusCode: response.status });
     }
     const reader = response.body?.getReader();
     if (!reader) throw new Error('Missing website assessment response.');
@@ -63,19 +64,25 @@ function websiteTransport(fetcher: typeof fetch): typeof fetch {
   };
 }
 
-export async function analyzeDimensions(endpoint: string, signal: AbortSignal, fetcher: typeof fetch = fetch) {
+export async function analyzeDimensions(endpoint: string, signal: AbortSignal, fetcher: typeof fetch, diagnostic?: Diagnostic) {
   const transport = websiteTransport(fetcher);
   const deadline = AbortSignal.any([signal, AbortSignal.timeout(120_000)]);
-  let report = await fetchTrustReport(endpoint, deadline, true, transport);
+  let report = await fetchTrustReport(endpoint, deadline, true, transport).catch(error => {
+    deadline.throwIfAborted();
+    throw error;
+  });
   const initialView = report.v23;
   if (report.subject.endpoint !== endpoint || !initialView) throw new Error('Missing or mismatched dimension assessment.');
   const mode = preferredTrustMode(initialView);
 
   if (report.explanations_status === 'pending') {
+    const guidanceDeadline = AbortSignal.any([deadline, AbortSignal.timeout(45_000)]);
     try {
-      const guidanceDeadline = AbortSignal.any([deadline, AbortSignal.timeout(45_000)]);
       await watchTrustExplanations(report, guidanceDeadline, updated => { report = updated; }, transport);
-    } catch {
+    } catch (error) {
+      diagnostic?.('guidance_failed', {
+        tool: '3_dimensional_analysis', phase: 'explanations', ...failureDetails(error, guidanceDeadline),
+      });
       signal.throwIfAborted();
       report = { ...report, explanations_status: 'unavailable' };
     }

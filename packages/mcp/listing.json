@@ -2,7 +2,7 @@
   "auth_type": "none",
   "display_name": "Agentopia Trust Score",
   "short_description": "Get an MCP endpoint's Agentopia trust score across Connection, Capability and Security.",
-  "long_description": "Connect using the instructions above and sign in to MCPize (OAuth). Access is free; no developer-issued API key is needed. Usage limits apply.\n\nUse a public HTTPS MCP endpoint and keep secrets out of the URL. Call `get_trust_score` for the overall score or `3_dimensional_analysis` for Connection, Capability and Security scores, reasons and improvement tips from the same service that powers the Agentopia website and PDF. Scores range from 0–100, with `null` for unavailable scores.\n\nScores use current protocol checks and saved tests that may be older. Target tools are not executed. A score is not a safety guarantee.\n\n[Agentopia website](https://agentopia.hanhanwu.com/) · [GitHub](https://github.com/hanhanwu/Agentopia)",
+  "long_description": "Agentopia assesses public MCP servers across Connection, Capability and Security. Its trust scores draw on current protocol observations and prior test results where available. The Agentopia website and PDF reports use the same scoring and evidence.\n\n[Agentopia website](https://agentopia.hanhanwu.com/) · [GitHub](https://github.com/hanhanwu/Agentopia)",
   "seo_title": "Agentopia Trust Score MCP Server",
   "seo_description": "Get an MCP server's Agentopia trust score or explore Connection, Capability and Security scores with reasons and improvement tips.",
   "tags": [

@@ -3,6 +3,8 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 
 const endpoint = process.env.MCP_SMOKE_URL ?? 'http://127.0.0.1:8080/mcp';
+const demo = 'https://agentopia.hanhanwu.com/demo-mcp';
+const analysisTarget = process.env.MCP_SMOKE_TARGET ?? demo;
 const client = new Client({ name: 'agentopia-release-check', version: '0.1.0' });
 let requestInit;
 if (process.argv.includes('--mcpize-auth')) {
@@ -20,17 +22,18 @@ try {
   if (process.argv.includes('--assess')) {
     const result = await client.callTool({
       name: 'get_trust_score',
-      arguments: { endpoint: 'https://agentopia.hanhanwu.com/demo-mcp' },
+      arguments: { endpoint: demo },
     }, undefined, { timeout: 150_000 });
     assert.ok(!result.isError, JSON.stringify(result.content));
     assert.deepEqual(Object.keys(result.structuredContent), ['trust_score']);
     const score = result.structuredContent.trust_score;
     assert.ok(score === null || (typeof score === 'number' && score >= 0 && score <= 100));
     console.log(JSON.stringify(result.structuredContent));
-
+  }
+  if (process.argv.includes('--assess') || process.argv.includes('--analysis')) {
     const analysis = await client.callTool({
       name: '3_dimensional_analysis',
-      arguments: { endpoint: 'https://agentopia.hanhanwu.com/demo-mcp' },
+      arguments: { endpoint: analysisTarget },
     }, undefined, { timeout: 150_000 });
     assert.ok(!analysis.isError, JSON.stringify(analysis.content));
     const { dimensions } = analysis.structuredContent;
@@ -41,8 +44,10 @@ try {
     }
     const hasGuidance = Object.values(dimensions).some(dimension => dimension.guidance_status === 'available'
       && (dimension.positive_reasons.length > 0 || dimension.negative_reasons.length > 0 || dimension.tips.length > 0));
-    assert.ok(hasGuidance, 'The owned demo should return available dimension guidance.');
-    console.log(JSON.stringify(analysis.structuredContent));
+    if (analysisTarget === demo) assert.ok(hasGuidance, 'The owned demo should return available dimension guidance.');
+    console.log(JSON.stringify(Object.fromEntries(Object.entries(dimensions).map(([name, dimension]) => [name, {
+      score: dimension.score, guidance_status: dimension.guidance_status, tips: dimension.tips.length,
+    }]))));
   }
 } finally {
   await client.close();

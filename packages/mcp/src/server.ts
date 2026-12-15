@@ -2,6 +2,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { Agentopia, AgentopiaError, RateLimitError } from 'agentopia-trust-sdk';
 import { z } from 'zod';
 import { analysisOutput, analyzeDimensions } from './dimension-analysis.js';
+import { failureDetails, type Diagnostic } from './diagnostics.js';
 
 type ScoreClient = Pick<Agentopia, 'assess'>;
 const endpointInput = {
@@ -14,20 +15,27 @@ const endpointInput = {
 };
 const assessmentAnnotations = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true };
 
-export function createServer(client: ScoreClient = new Agentopia({ maxConcurrency: 1, timeoutMs: 120_000 }), fetcher: typeof fetch = fetch) {
+export function createServer(
+  client: ScoreClient = new Agentopia({ maxConcurrency: 1, timeoutMs: 120_000 }), fetcher: typeof fetch = fetch,
+  diagnostic?: Diagnostic,
+) {
   const server = new McpServer({ name: 'agentopia-trust-score', version: '0.1.0' });
   server.registerTool('get_trust_score', {
     title: 'Get trust score',
-    description: 'Submit your public endpoint URL, such as `https://agentopia.hanhanwu.com/demo-mcp`, and get the trust score between 0 - 100.',
+    description: 'Use when the user asks for the overall Agentopia trust score only (0–100 or null). For dimension scores, reasons or improvement tips, use 3_dimensional_analysis by itself. This starts a new assessment of the public HTTPS endpoint.',
     inputSchema: endpointInput,
     outputSchema: { trust_score: z.number().min(0).max(100).nullable() },
     annotations: assessmentAnnotations,
   }, async ({ endpoint }, extra) => {
+    const tool = 'get_trust_score';
+    diagnostic?.('tool_started', { tool });
     try {
       const assessment = await client.assess(endpoint, { signal: extra.signal });
       const result = assessment.toJSON();
+      diagnostic?.('tool_completed', { tool });
       return { content: [{ type: 'text', text: JSON.stringify(result) }], structuredContent: result };
     } catch (error) {
+      diagnostic?.('tool_failed', { tool, phase: 'assessment', ...failureDetails(error, extra.signal) });
       const message = error instanceof RateLimitError
         ? `Agentopia is busy. ${error.retryAfter === null ? 'Try again later.' : `Try again after ${error.retryAfter} seconds.`}`
         : error instanceof TypeError ? 'Use a public HTTPS MCP endpoint without credentials or a fragment.'
@@ -38,15 +46,19 @@ export function createServer(client: ScoreClient = new Agentopia({ maxConcurrenc
   });
   server.registerTool('3_dimensional_analysis', {
     title: '3-dimensional analysis',
-    description: 'Assess a public HTTPS MCP endpoint and get Agentopia’s Connection, Capability and Security scores, reasons and improvement tips. This starts a new assessment and registers the endpoint for monthly history.',
+    description: 'Use by itself for an Agentopia breakdown of Connection, Capability and Security scores, reasons and improvement tips. One call provides all three dimensions. Do not also call get_trust_score for the same breakdown, including on failure. This starts a new assessment of the public HTTPS endpoint and registers it for monthly history.',
     inputSchema: endpointInput,
     outputSchema: analysisOutput,
     annotations: assessmentAnnotations,
   }, async ({ endpoint }, extra) => {
+    const tool = '3_dimensional_analysis';
+    diagnostic?.('tool_started', { tool });
     try {
-      const result = await analyzeDimensions(new URL(endpoint).href, extra.signal, fetcher);
+      const result = await analyzeDimensions(new URL(endpoint).href, extra.signal, fetcher, diagnostic);
+      diagnostic?.('tool_completed', { tool });
       return { content: [{ type: 'text', text: JSON.stringify(result) }], structuredContent: result };
     } catch (error) {
+      diagnostic?.('tool_failed', { tool, phase: 'assessment', ...failureDetails(error, extra.signal) });
       const message = error instanceof RateLimitError
         ? 'Agentopia is busy. Try again later.'
         : 'The dimension analysis could not be completed. The assessment was not retried.';
