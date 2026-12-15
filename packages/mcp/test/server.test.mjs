@@ -155,7 +155,17 @@ test('uses the website assessment once and returns guidance from the same saved 
   assert.deepEqual(dimensions.capability.positive_reasons, ['The tools describe what they do.']);
   assert.equal(dimensions.security.score, null);
   assert.deepEqual(dimensions.security.assessment_notes, ['More evidence is needed.']);
-  assert.deepEqual(JSON.parse(result.content[0].text), result.structuredContent);
+  assert.deepEqual(result.content, [{ type: 'text', text: [
+    '- **Connection · 0/100**',
+    '  - The tool listing did not finish.',
+    '  - **Improvement tips (estimated overall gain +4 pts)**',
+    '    - Verify that clients can list the tools.',
+    '- **Capability · 75/100**',
+    '  - The tools describe what they do.',
+    '- **Security · Score unavailable**',
+    '  - More evidence is needed.',
+    '  - Some guidance is unavailable.',
+  ].join('\n') }]);
   assert.doesNotMatch(JSON.stringify(result), new RegExp(`${exportId}|private-evidence|interaction|static|combined`));
 });
 
@@ -165,6 +175,23 @@ test('returns the website fallback score selection when runtime evidence is unav
   const { connection, capability, security } = result.structuredContent.dimensions;
   assert.deepEqual([connection.score, capability.score, security.score], [55, 60, 50]);
   assert.deepEqual(connection.positive_reasons, ['The endpoint responded.']);
+  assert.equal(result.content[0].text, [
+    '- **Connection · 55/100**',
+    '  - The endpoint responded.',
+    '- **Capability · 60/100**',
+    '- **Security · 50/100**',
+  ].join('\n'));
+});
+
+test('keeps Markdown-like guidance as plain text inside its dimension', async t => {
+  const upstream = report('complete', false);
+  const reason = 'The catalog includes [tool](https://example.com).\n- **Another item**';
+  upstream.report.v23.modes.static.dimensions.connection.positive_reasons = [reason];
+  const client = await connected(t, unexpectedScore, async () => Response.json(upstream));
+  const result = await callAnalysis(client);
+  assert.deepEqual(result.structuredContent.dimensions.connection.positive_reasons, [reason]);
+  assert.equal(result.content[0].text.split('\n').filter(line => line.startsWith('- ')).length, 3);
+  assert.ok(result.content[0].text.includes('  - The catalog includes \\[tool\\](https://example.com). - \\*\\*Another item\\*\\*'));
 });
 
 for (const failure of ['timeout', 'changed score']) {

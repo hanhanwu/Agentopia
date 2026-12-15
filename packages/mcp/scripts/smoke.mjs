@@ -38,6 +38,10 @@ try {
     assert.ok(!analysis.isError, JSON.stringify(analysis.content));
     const { dimensions } = analysis.structuredContent;
     assert.deepEqual(Object.keys(dimensions).sort(), ['capability', 'connection', 'security']);
+    const text = analysis.content.find(item => item.type === 'text')?.text ?? '';
+    const headings = text.split('\n').filter(line => line.startsWith('- '));
+    assert.deepEqual(headings, [['Connection', dimensions.connection], ['Capability', dimensions.capability], ['Security', dimensions.security]]
+      .map(([name, dimension]) => `- **${name} · ${dimension.score === null ? 'Score unavailable' : `${dimension.score}/100`}**`));
     for (const dimension of Object.values(dimensions)) {
       assert.ok(dimension.score === null || (typeof dimension.score === 'number' && dimension.score >= 0 && dimension.score <= 100));
       for (const key of ['positive_reasons', 'negative_reasons', 'assessment_notes', 'tips']) assert.ok(Array.isArray(dimension[key]));
@@ -45,6 +49,7 @@ try {
     const hasGuidance = Object.values(dimensions).some(dimension => dimension.guidance_status === 'available'
       && (dimension.positive_reasons.length > 0 || dimension.negative_reasons.length > 0 || dimension.tips.length > 0));
     if (analysisTarget === demo) assert.ok(hasGuidance, 'The owned demo should return available dimension guidance.');
+    console.log(text);
     console.log(JSON.stringify(Object.fromEntries(Object.entries(dimensions).map(([name, dimension]) => [name, {
       score: dimension.score, guidance_status: dimension.guidance_status, tips: dimension.tips.length,
     }]))));

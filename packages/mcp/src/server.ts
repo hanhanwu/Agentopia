@@ -1,7 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { Agentopia, AgentopiaError, RateLimitError } from 'agentopia-trust-sdk';
 import { z } from 'zod';
-import { analysisOutput, analyzeDimensions } from './dimension-analysis.js';
+import { analysisOutput, analyzeDimensions, formatDimensionAnalysis } from './dimension-analysis.js';
 import { failureDetails, type Diagnostic } from './diagnostics.js';
 
 type ScoreClient = Pick<Agentopia, 'assess'>;
@@ -46,7 +46,7 @@ export function createServer(
   });
   server.registerTool('3_dimensional_analysis', {
     title: '3-dimensional analysis',
-    description: 'Use by itself for an Agentopia breakdown of Connection, Capability and Security scores, reasons and improvement tips. One call provides all three dimensions. Do not also call get_trust_score for the same breakdown, including on failure. This starts a new assessment of the public HTTPS endpoint and registers it for monthly history.',
+    description: 'Use by itself for an Agentopia breakdown of Connection, Capability and Security. Present all three as separate bullets in that order, with reasons and improvement tips under their dimension when available. Do not also call get_trust_score for the same breakdown, including on failure. This starts a new assessment of the public HTTPS endpoint and registers it for monthly history.',
     inputSchema: endpointInput,
     outputSchema: analysisOutput,
     annotations: assessmentAnnotations,
@@ -55,8 +55,9 @@ export function createServer(
     diagnostic?.('tool_started', { tool });
     try {
       const result = await analyzeDimensions(new URL(endpoint).href, extra.signal, fetcher, diagnostic);
+      const text = formatDimensionAnalysis(result);
       diagnostic?.('tool_completed', { tool });
-      return { content: [{ type: 'text', text: JSON.stringify(result) }], structuredContent: result };
+      return { content: [{ type: 'text', text }], structuredContent: result };
     } catch (error) {
       diagnostic?.('tool_failed', { tool, phase: 'assessment', ...failureDetails(error, extra.signal) });
       const message = error instanceof RateLimitError

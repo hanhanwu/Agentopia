@@ -21,6 +21,34 @@ export const analysisOutput = {
   dimensions: z.object({ connection: dimension, capability: dimension, security: dimension }),
 };
 
+const dimensionNames = [
+  ['connection', 'Connection'],
+  ['capability', 'Capability'],
+  ['security', 'Security'],
+] as const;
+
+function markdownText(text: string): string {
+  return text.replace(/\s+/gu, ' ').trim().replace(/[\\`*_\[\]<>~&]/gu, '\\$&');
+}
+
+export function formatDimensionAnalysis({ dimensions }: { dimensions: z.infer<typeof analysisOutput.dimensions> }): string {
+  return dimensionNames.map(([key, name]) => {
+    const item = dimensions[key];
+    const score = item.score === null ? 'Score unavailable' : `${item.score}/100`;
+    const lines = [`- **${name} · ${score}**`];
+    for (const reason of [...item.positive_reasons, ...item.negative_reasons, ...item.assessment_notes]) {
+      lines.push(`  - ${markdownText(reason)}`);
+    }
+    if (item.tips.length) {
+      const gain = item.estimated_overall_gain === null ? '' : ` (estimated overall gain +${item.estimated_overall_gain} pts)`;
+      lines.push(`  - **Improvement tips${gain}**`);
+      for (const tip of item.tips) lines.push(`    - ${markdownText(tip)}`);
+    }
+    if (item.guidance_status === 'unavailable') lines.push('  - Some guidance is unavailable.');
+    return lines.join('\n');
+  }).join('\n');
+}
+
 function projectDimension(value: DimensionDisplay, guidanceUnavailable: boolean): z.infer<typeof dimension> {
   return {
     score: value.score_display.score,

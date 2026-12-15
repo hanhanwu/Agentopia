@@ -18,9 +18,11 @@ is required; MCPize's generated “No signup” banner still needs a platform fi
 Both tools assess a public HTTPS MCP endpoint using the hosted Agentopia service.
 
 - `get_trust_score` returns `{"trust_score": <0–100 or null>}`.
-- `3_dimensional_analysis` returns `dimensions.connection`, `dimensions.capability`
-  and `dimensions.security` with their scores, positive and negative reasons,
-  assessment notes and improvement tips. When the website shows an estimated
+- `3_dimensional_analysis` shows one text bullet each for Connection, Capability
+  and Security, with reasons, notes and improvement tips as sub-bullets when
+  available. Its structured JSON returns `dimensions.connection`,
+  `dimensions.capability` and `dimensions.security` with their scores, positive
+  and negative reasons, assessment notes and improvement tips. When the website shows an estimated
   increase in overall trust score points, the tool returns it as
   `estimated_overall_gain`. If guidance is unavailable, the tool preserves scores
   and any available guidance and marks affected dimensions with `guidance_status`.
