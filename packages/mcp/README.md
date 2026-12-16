@@ -26,18 +26,18 @@ The tools use the hosted Agentopia service to assess or discuss public HTTPS MCP
   increase in overall trust score points, the tool returns it as
   `estimated_overall_gain`. If guidance is unavailable, the tool preserves scores
   and any available guidance and marks affected dimensions with `guidance_status`.
-- `ask_mochi` uses the same chat service as the website to explain displayed
-  scores, discuss evidence coverage, and suggest practical improvements. Start
-  with `{"endpoint":"https://example.com/mcp","question":"What should I improve?"}`.
-  It starts a fresh assessment, registers the endpoint for monthly history and
-  returns the answer as text and as `{"reply": "…", "session_id": "…"}`.
-  For a follow-up, send `{"session_id":"…","question":"Why?"}` to reuse the
-  conversation and saved assessment. Questions can be up to 2,000 characters.
-  The conversation depends on the assessment, which expires after 30 minutes
-  or when evicted. Start again with the endpoint after expiration.
 
-Use `3_dimensional_analysis` by itself for a breakdown, including when troubleshooting
-a failed request. Calling `get_trust_score` separately starts another assessment.
+Both tools support Mochi follow-ups through the same chat service as the website.
+Send `{"endpoint":"https://example.com/mcp","enable_mochi":true}` to get an
+`assessment_id` alongside the structured assessment result. Call the same tool
+with `{"assessment_id":"…","question":"What should I improve?"}` for the
+first question and `{"session_id":"…","question":"Why?"}` to continue the
+conversation. The text response contains Mochi’s reply and the structured
+response contains `reply` and `session_id`. Questions can be up to 2,000 characters.
+
+If you have no saved reference, send the endpoint and question together to
+start a fresh assessment for Mochi. Assessments expire after 30 minutes or when
+evicted. Start again with the endpoint after expiration.
 
 A measured zero is preserved. Unavailable scores stay null. Scoring version is 2.3.
 
@@ -182,8 +182,8 @@ To verify the hosted service using the signed-in CLI account:
 MCP_SMOKE_URL=https://agentopia-trust-score.mcpize.run/mcp node scripts/smoke.mjs --assess --mcpize-auth
 ```
 
-Use `--analysis` to call only the dimension tool or `--mochi` to check a Mochi
-question and follow-up. Set `MCP_SMOKE_TARGET` to verify a specific endpoint in
+Use `--analysis` to call only the dimension tool or `--mochi` to check that both
+tools can answer questions and follow-ups on their saved assessments. Set `MCP_SMOKE_TARGET` to verify a specific endpoint in
 place of the owned demo.
 
 `listing.json` contains the reviewed marketplace text. After a successful hosted
@@ -204,7 +204,7 @@ Suggested listing:
 - Description: **Get an MCP endpoint's Agentopia trust score across Connection,
   Capability and Security, using current protocol observations and available
   retained test evidence.**
-- Tools: `get_trust_score`, `3_dimensional_analysis` and `ask_mochi`
+- Tools: `get_trust_score` and `3_dimensional_analysis`, both with Mochi follow-ups.
 - Initial access: free beta with bounded usage; no paid plan is needed to test.
 
 Deploying does not itself establish marketplace visibility. Check the listing

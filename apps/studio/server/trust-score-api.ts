@@ -42,6 +42,7 @@ export function createTrustScoreHandler(config: TrustServiceConfig, fetcher: typ
           if (result.status !== 'ready') throw new LocalAPIError(result.status === 'unavailable' ? 422 : 400, result.message);
           request = { type: 'mcp', identifier: result.endpoint };
           if(path !== TRUST_API.scores && input.defer_explanations===true)request.defer_explanations=true;
+          if (path === TRUST_API.scores && input.retain_for_mochi === true) request.retain_for_mochi = true;
         }
         if (!config.url) throw new LocalAPIError(503, 'The assessment service is not configured.');
         const target = new URL(config.url);
@@ -69,9 +70,13 @@ export function createTrustScoreHandler(config: TrustServiceConfig, fetcher: typ
             'Content-Disposition': 'attachment; filename="agentopia-mcp-trust-score.pdf"' });
           res.end(bytes);
         } else if (path === TRUST_API.scores) {
-          const scores = parseTrustScores(JSON.parse(bytes.toString('utf8')));
+          const payload = JSON.parse(bytes.toString('utf8'));
+          const scores = parseTrustScores(payload);
           if (scores.subject.endpoint !== request.identifier) throw new Error('Mismatched endpoint');
-          sendJSON(res, 200, scores);
+          if (request.retain_for_mochi === true && !isOpaqueReference(payload.export_id)) {
+            throw new Error('Missing assessment reference');
+          }
+          sendJSON(res, 200, request.retain_for_mochi === true ? { ...scores, export_id: payload.export_id } : scores);
         } else if (chat) {
           sendJSON(res, 200, parseChatResponse(JSON.parse(bytes.toString('utf8'))));
         } else {

@@ -46,6 +46,27 @@ describe('assessment API boundary',()=>{
     expect(JSON.parse(init.body)).toEqual({type:'mcp',identifier:'https://example.com/mcp'});
     expect(init.headers.Authorization).toBe('Bearer server-only-token');
   });
+  it('forwards a valid score assessment reference only for requests that opt in to Mochi', async () => {
+    const data = scoreFixture();
+    const ref = 'synthetic-export-reference';
+    let export_id = ref;
+    const fetcher = vi.fn<typeof fetch>(async () => Response.json({ ...data, export_id, private: 'PRIVATE_SENTINEL' }));
+    const handler = createTrustScoreHandler({ url: 'http://localhost:9000' }, fetcher);
+    const input = { type: 'mcp', identifier: data.subject.endpoint };
+    const call = async (body: unknown) => {
+      const res = new ResponseBuffer();
+      await handler.handle(request(body, '/api/trust-score/v1/scores'), response(res));
+      return res;
+    };
+    const optedIn = await call({ ...input, retain_for_mochi: true, export_id: 'caller-provided-id' });
+    expect(optedIn.status).toBe(200);
+    expect(JSON.parse(optedIn.text())).toEqual({ ...data, export_id: ref });
+    expect(JSON.parse(fetcher.mock.calls[0][1]!.body as string)).toEqual({ ...input, retain_for_mochi: true });
+    const ordinary = await call(input);
+    expect(JSON.parse(ordinary.text())).toEqual(data);
+    export_id = 'invalid';
+    expect((await call({ ...input, retain_for_mochi: true })).status).toBe(502);
+  });
   it('allowlists progressive requests and polls by opaque reference without forwarding caller reports',async()=>{
     const fetcher=vi.fn().mockImplementation(()=>Promise.resolve(new Response(JSON.stringify({...displayResponse(),report:{...displayResponse().report,explanations_status:'pending'}}))));
     const handler=createTrustScoreHandler({url:'http://localhost:9000'},fetcher),res=new ResponseBuffer();

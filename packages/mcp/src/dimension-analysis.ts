@@ -87,7 +87,7 @@ export async function analyzeDimensions(endpoint: string, signal: AbortSignal, f
   signal.throwIfAborted();
   const { connection, interaction, security } = (report.v23 ?? initialView).modes[mode].dimensions;
   const guidanceUnavailable = report.status === 'unavailable' || report.explanations_status === 'unavailable';
-  return { dimensions: {
+  return { assessmentId: report.export_id, dimensions: {
     connection: projectDimension(connection, guidanceUnavailable),
     capability: projectDimension(interaction, guidanceUnavailable),
     security: projectDimension(security, guidanceUnavailable),

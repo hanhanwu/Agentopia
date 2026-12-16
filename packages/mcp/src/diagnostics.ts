@@ -1,6 +1,6 @@
 import { AgentopiaError } from 'agentopia-trust-sdk';
 
-type Tool = 'get_trust_score' | '3_dimensional_analysis' | 'ask_mochi';
+export type Tool = 'get_trust_score' | '3_dimensional_analysis';
 type Details = {
   tool?: Tool;
   phase?: 'assessment' | 'explanations' | 'chat_session' | 'chat_reply';

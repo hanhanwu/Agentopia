@@ -17,8 +17,8 @@ if (process.argv.includes('--mcpize-auth')) {
 try {
   await client.connect(new StreamableHTTPClientTransport(new URL(endpoint), { requestInit }));
   const { tools } = await client.listTools();
-  assert.deepEqual(tools.map(tool => tool.name).sort(), ['3_dimensional_analysis', 'ask_mochi', 'get_trust_score']);
-  console.log('MCP initialization and discovery of all three tools passed.');
+  assert.deepEqual(tools.map(tool => tool.name), ['get_trust_score', '3_dimensional_analysis']);
+  console.log('MCP initialization and discovery of both tools passed.');
   if (process.argv.includes('--assess')) {
     const result = await client.callTool({
       name: 'get_trust_score',
@@ -55,20 +55,33 @@ try {
     }]))));
   }
   if (process.argv.includes('--mochi')) {
-    const ask = async (args, timeout) => {
-      const result = await client.callTool({ name: 'ask_mochi', arguments: args }, undefined, { timeout });
+    const call = async (name, args, timeout) => {
+      const result = await client.callTool({ name, arguments: args }, undefined, { timeout });
       assert.ok(!result.isError, JSON.stringify(result.content));
+      return result;
+    };
+    const ask = async (name, args) => {
+      const result = await call(name, args, 45_000);
       const { session_id, reply } = result.structuredContent;
       assert.match(session_id, /^[a-zA-Z0-9_-]{16,128}$/u);
       assert.ok(reply.trim());
       assert.deepEqual(result.content, [{ type: 'text', text: reply }]);
       return { session_id, reply };
     };
-    const first = await ask({ endpoint: analysisTarget, question: 'What is my displayed trust score?' }, 165_000);
-    const next = await ask({ session_id: first.session_id, question: 'What does that score tell me about future behavior?' }, 45_000);
-    assert.equal(next.session_id, first.session_id);
-    console.log(first.reply);
-    console.log(next.reply);
+    for (const name of tools.map(tool => tool.name)) {
+      const result = await call(name, { endpoint: analysisTarget, enable_mochi: true }, 150_000);
+      const { assessment_id, trust_score, dimensions } = result.structuredContent;
+      assert.match(assessment_id, /^[a-zA-Z0-9_-]{16,128}$/u);
+      assert.ok(result.content.every(item => !item.text?.includes(assessment_id)));
+      if (name === 'get_trust_score') assert.ok(trust_score === null || (typeof trust_score === 'number' && trust_score >= 0 && trust_score <= 100));
+      else assert.deepEqual(Object.keys(dimensions).sort(), ['capability', 'connection', 'security']);
+      const first = await ask(name, { assessment_id, question: 'What does this assessment tell me about Capability?' });
+      const next = await ask(name, { session_id: first.session_id, question: 'What does that mean for future behavior?' });
+      assert.equal(next.session_id, first.session_id);
+      console.log(`${name} Mochi replies:`);
+      console.log(first.reply);
+      console.log(next.reply);
+    }
   }
 } finally {
   await client.close();
