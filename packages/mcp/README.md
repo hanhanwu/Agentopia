@@ -15,7 +15,7 @@ checks and known MCPize guidance defects. Both the root gateway URL and `/mcp`
 passed authenticated discovery. The public listing now explicitly says sign-in
 is required; MCPize's generated “No signup” banner still needs a platform fix.
 
-The tools use the hosted Agentopia service to assess or discuss public HTTPS MCP endpoints.
+Both tools assess a public HTTPS MCP endpoint using the hosted Agentopia service.
 
 - `get_trust_score` returns `{"trust_score": <0–100 or null>}`.
 - `3_dimensional_analysis` shows one text bullet each for Connection, Capability
@@ -27,18 +27,8 @@ The tools use the hosted Agentopia service to assess or discuss public HTTPS MCP
   `estimated_overall_gain`. If guidance is unavailable, the tool preserves scores
   and any available guidance and marks affected dimensions with `guidance_status`.
 
-For an interactive assessment, send `endpoint` and `enable_mochi: true`. The tool
-shows its usual assessment result and returns an `assessment_id` for follow-ups.
-Mochi chat starts on the first follow-up question. Call the same tool with
-`assessment_id` and `question`, then use the returned `session_id` with subsequent
-questions. Show only Mochi’s reply for follow-ups. Repeating the same endpoint
-leaves the question in the current conversation. For a different endpoint,
-start a new assessment with that URL and `enable_mochi: true`.
-
-An endpoint-only request returns the usual assessment without a reference. If
-there is no saved reference, sending the original endpoint and `question` starts
-a fresh assessment for Mochi. Questions can be up to 2,000 characters.
-Assessments expire after 30 minutes or when evicted.
+Use `3_dimensional_analysis` by itself for a breakdown, including when troubleshooting
+a failed request. Calling `get_trust_score` separately starts another assessment.
 
 A measured zero is preserved. Unavailable scores stay null. Scoring version is 2.3.
 
@@ -142,10 +132,8 @@ The server binds to `0.0.0.0` on `$PORT` (default 8080). Only one protocol reque
 runs at a time per instance; concurrent requests receive 429 with Retry-After.
 The adapter returns `X-Request-Id` on MCP POST responses. Its structured logs use
 that ID to correlate adapter, assessment and explanation events. Logs omit request
-arguments, assessed URLs, Mochi questions and replies, response bodies and raw error messages.
-Assessment POSTs are never retried. Assessments have a 120-second adapter deadline.
-Mochi has a separate 35-second chat deadline for each tool call, including when
-the call first runs an assessment. The hosted gateway and client may impose their own deadlines.
+arguments, assessed URLs, response bodies and raw error messages.
+Assessment POSTs are never retried. Each tool has a 120-second backend deadline.
 The dimension analysis polls the website's explanations API using the same
 assessment reference for up to 45 seconds within that deadline. The adapter uses
 `https://agentopia.hanhanwu.com/api/trust-score/v1` and requires no scorer,
@@ -183,9 +171,8 @@ To verify the hosted service using the signed-in CLI account:
 MCP_SMOKE_URL=https://agentopia-trust-score.mcpize.run/mcp node scripts/smoke.mjs --assess --mcpize-auth
 ```
 
-Use `--analysis` to call only the dimension tool or `--mochi` to check that both
-tools can answer questions and follow-ups on their saved assessments. Set `MCP_SMOKE_TARGET` to verify a specific endpoint in
-place of the owned demo.
+Use `--analysis` to call only the dimension tool. Set `MCP_SMOKE_TARGET` to verify
+a specific endpoint in place of the owned demo.
 
 `listing.json` contains the reviewed marketplace text. After a successful hosted
 smoke check, `node scripts/publish-listing.mjs` saves that text and publishes the
@@ -205,7 +192,7 @@ Suggested listing:
 - Description: **Get an MCP endpoint's Agentopia trust score across Connection,
   Capability and Security, using current protocol observations and available
   retained test evidence.**
-- Tools: `get_trust_score` and `3_dimensional_analysis`, both with Mochi follow-ups.
+- Tools: `get_trust_score` and `3_dimensional_analysis`
 - Initial access: free beta with bounded usage; no paid plan is needed to test.
 
 Deploying does not itself establish marketplace visibility. Check the listing

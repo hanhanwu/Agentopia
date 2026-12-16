@@ -1,9 +1,9 @@
 import { AgentopiaError } from 'agentopia-trust-sdk';
 
-export type Tool = 'get_trust_score' | '3_dimensional_analysis';
+type Tool = 'get_trust_score' | '3_dimensional_analysis';
 type Details = {
   tool?: Tool;
-  phase?: 'assessment' | 'explanations' | 'chat_session' | 'chat_reply';
+  phase?: 'assessment' | 'explanations';
   status?: number;
   reason?: 'cancelled' | 'timeout' | 'upstream_http' | 'request_failed';
 };
