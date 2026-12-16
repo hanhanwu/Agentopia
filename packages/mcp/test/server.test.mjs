@@ -21,6 +21,8 @@ test('advertises two tools with built-in Mochi follow-ups without collecting', a
   assert.deepEqual(tools.map(tool => tool.name), ['get_trust_score', '3_dimensional_analysis']);
   for (const tool of tools) {
     assert.match(tool.description, /Wait for their answer before calling this tool/);
+    assert.match(tool.description, /For a standard assessment, call with only endpoint/);
+    assert.match(tool.description, /Use Mochi only after the user asks a follow-up/);
     assert.match(tool.description, /call this same tool/);
     assert.match(tool.description, /Show only Mochi’s reply/);
     assert.deepEqual(Object.keys(tool.inputSchema.properties).sort(), ['assessment_id', 'enable_mochi', 'endpoint', 'question', 'session_id']);
@@ -283,15 +285,23 @@ for (const [tool, assessmentPath] of [
   });
 }
 
-test('starts one fresh assessment for a question without a saved reference', async t => {
+test('a regular score skips Mochi until a follow-up without a saved reference', async t => {
+  let scoreCalls = 0;
   const requests = [];
-  const client = await connected(t, unexpectedScore, async (url, init) => {
+  const client = await connected(t, async () => {
+    scoreCalls++;
+    return { toJSON: () => ({ trust_score: 55 }) };
+  }, async (url, init) => {
     requests.push([url.pathname, JSON.parse(init.body)]);
     return url.pathname === chatPath
       ? Response.json({ session_id: mochiSession, reply: 'Mochi’s answer.' })
       : Response.json(report('pending'));
   });
+  const score = await callMochi(client, { endpoint: target });
+  assert.deepEqual(score.structuredContent, { trust_score: 55 });
+  assert.deepEqual(requests, []);
   const result = await callMochi(client, { endpoint: target, question: 'What can I improve?' });
+  assert.equal(scoreCalls, 1);
   assert.deepEqual(result.structuredContent, { session_id: mochiSession, reply: 'Mochi’s answer.' });
   assert.deepEqual(requests, [
     ['/api/trust-score/v1', { type: 'mcp', identifier: target, defer_explanations: true }],

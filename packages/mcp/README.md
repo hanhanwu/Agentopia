@@ -27,17 +27,17 @@ The tools use the hosted Agentopia service to assess or discuss public HTTPS MCP
   `estimated_overall_gain`. If guidance is unavailable, the tool preserves scores
   and any available guidance and marks affected dimensions with `guidance_status`.
 
-Both tools support Mochi follow-ups through the same chat service as the website.
-Send `{"endpoint":"https://example.com/mcp","enable_mochi":true}` to get an
-`assessment_id` alongside the structured assessment result. Call the same tool
-with `{"assessment_id":"…","question":"What should I improve?"}` for the
-first question and `{"session_id":"…","question":"Why?"}` to continue the
-conversation. The text response contains Mochi’s reply and the structured
-response contains `reply` and `session_id`. Questions can be up to 2,000 characters.
+Start with the endpoint alone. The tool returns its assessment result. If the
+user then asks a follow-up, call the same tool with the original endpoint and
+question to start a fresh assessment for Mochi. Continue the conversation with
+`{"session_id":"…","question":"Why?"}`. The text response contains Mochi’s reply
+and the structured response contains `reply` and `session_id`. Questions can be
+up to 2,000 characters.
 
-If you have no saved reference, send the endpoint and question together to
-start a fresh assessment for Mochi. Assessments expire after 30 minutes or when
-evicted. Start again with the endpoint after expiration.
+When explicitly asked to save the initial assessment for follow-ups, set
+`enable_mochi: true` alongside `endpoint`. Use the returned `assessment_id`
+with the first follow-up question to reuse that assessment. Assessments expire
+after 30 minutes or when evicted. Start again with the endpoint after expiration.
 
 A measured zero is preserved. Unavailable scores stay null. Scoring version is 2.3.
 
