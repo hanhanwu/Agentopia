@@ -17,8 +17,8 @@ if (process.argv.includes('--mcpize-auth')) {
 try {
   await client.connect(new StreamableHTTPClientTransport(new URL(endpoint), { requestInit }));
   const { tools } = await client.listTools();
-  assert.deepEqual(tools.map(tool => tool.name).sort(), ['3_dimensional_analysis', 'get_trust_score']);
-  console.log('MCP initialization and discovery of both tools passed.');
+  assert.deepEqual(tools.map(tool => tool.name).sort(), ['3_dimensional_analysis', 'ask_mochi', 'get_trust_score']);
+  console.log('MCP initialization and discovery of all three tools passed.');
   if (process.argv.includes('--assess')) {
     const result = await client.callTool({
       name: 'get_trust_score',
@@ -53,6 +53,22 @@ try {
     console.log(JSON.stringify(Object.fromEntries(Object.entries(dimensions).map(([name, dimension]) => [name, {
       score: dimension.score, guidance_status: dimension.guidance_status, tips: dimension.tips.length,
     }]))));
+  }
+  if (process.argv.includes('--mochi')) {
+    const ask = async (args, timeout) => {
+      const result = await client.callTool({ name: 'ask_mochi', arguments: args }, undefined, { timeout });
+      assert.ok(!result.isError, JSON.stringify(result.content));
+      const { session_id, reply } = result.structuredContent;
+      assert.match(session_id, /^[a-zA-Z0-9_-]{16,128}$/u);
+      assert.ok(reply.trim());
+      assert.deepEqual(result.content, [{ type: 'text', text: reply }]);
+      return { session_id, reply };
+    };
+    const first = await ask({ endpoint: analysisTarget, question: 'What is my displayed trust score?' }, 165_000);
+    const next = await ask({ session_id: first.session_id, question: 'What does that score tell me about future behavior?' }, 45_000);
+    assert.equal(next.session_id, first.session_id);
+    console.log(first.reply);
+    console.log(next.reply);
   }
 } finally {
   await client.close();

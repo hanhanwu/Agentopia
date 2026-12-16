@@ -15,16 +15,19 @@ async function connected(t, assess, fetcher = () => { throw new Error('Unexpecte
   return client;
 }
 
-test('initializes and advertises both tools without collecting', async t => {
+test('initializes and advertises all three tools without collecting', async t => {
   const client = await connected(t, () => { throw new Error('Discovery must not assess'); });
   const { tools } = await client.listTools();
-  assert.deepEqual(tools.map(tool => tool.name), ['get_trust_score', '3_dimensional_analysis']);
+  assert.deepEqual(tools.map(tool => tool.name), ['get_trust_score', '3_dimensional_analysis', 'ask_mochi']);
   assert.match(tools[0].description, /use 3_dimensional_analysis by itself/);
   assert.match(tools[1].description, /Do not also call get_trust_score/);
-  for (const tool of tools) {
+  for (const tool of tools.slice(0, 2)) {
     assert.deepEqual(tool.inputSchema.required, ['endpoint']);
     assert.equal(tool.annotations.readOnlyHint, false);
   }
+  assert.deepEqual(tools[2].inputSchema.required, ['question']);
+  assert.deepEqual(Object.keys(tools[2].inputSchema.properties).sort(), ['endpoint', 'question', 'session_id']);
+  assert.equal(tools[2].annotations.readOnlyHint, false);
 });
 
 for (const score of [83.8, 0, null]) {
@@ -74,6 +77,7 @@ test('does not expose internal error messages', async t => {
 
 const target = 'https://example.com/mcp';
 const exportId = 'd4d18973-c2eb-473e-b7c0-7700b6235ce3';
+const mochiSession = '48d55938-6801-4d37-a802-e418680a4a09';
 const display = score => ({
   score, ratio: (score ?? 0) / 100, maximum: 100, color: '#61c7ff',
   rating: score === null ? null : score === 0 ? 'Poor' : 'Good',
@@ -219,5 +223,71 @@ for (const failure of ['timeout', 'changed score']) {
       reason: failure === 'timeout' ? 'timeout' : 'request_failed',
     });
     assert.equal(diagnostics[2].event, 'tool_completed');
+  });
+}
+
+const callMochi = (client, args) => client.callTool({ name: 'ask_mochi', arguments: args });
+
+test('starts Mochi on one website assessment and follows up with its session alone', async t => {
+  const requests = [];
+  const replies = ['Your displayed trust score is 55 out of 100.', 'Start by checking tool discovery.'];
+  const client = await connected(t, unexpectedScore, async (url, init) => {
+    assert.equal(url.origin, 'https://agentopia.hanhanwu.com');
+    assert.equal(init.method, 'POST');
+    assert.equal(init.redirect, 'error');
+    assert.ok(init.signal instanceof AbortSignal);
+    requests.push([url.pathname, JSON.parse(init.body)]);
+    if (requests.length === 1) return Response.json(report('pending'));
+    const reply = ['What would you like to know about this score?', ...replies][requests.length - 2];
+    return Response.json({ session_id: mochiSession, reply, internal: 'private' });
+  });
+  const first = await callMochi(client, { endpoint: target, question: '  What is my trust score?  ' });
+  const followup = await callMochi(client, { session_id: first.structuredContent.session_id, question: 'What should I improve?' });
+  assert.deepEqual(requests, [
+    ['/api/trust-score/v1', { type: 'mcp', identifier: target, defer_explanations: true }],
+    ['/api/trust-score/v1/chat', { export_id: exportId }],
+    ['/api/trust-score/v1/chat', { session_id: mochiSession, message: 'What is my trust score?' }],
+    ['/api/trust-score/v1/chat', { session_id: mochiSession, message: 'What should I improve?' }],
+  ]);
+  for (const [index, result] of [first, followup].entries()) {
+    assert.deepEqual(result.structuredContent, { session_id: mochiSession, reply: replies[index] });
+    assert.deepEqual(result.content, [{ type: 'text', text: replies[index] }]);
+  }
+});
+
+test('validates the question and requires exactly one Mochi reference before contacting the website', async t => {
+  let calls = 0;
+  const client = await connected(t, unexpectedScore, async () => { calls++; });
+  for (const args of [
+    { question: 'Why?' },
+    { endpoint: target, session_id: mochiSession, question: 'Why?' },
+    { endpoint: target, question: '  ' },
+    { endpoint: target, question: 'x'.repeat(2001) },
+    { endpoint: 'http://example.com/mcp', question: 'Why?' },
+    { session_id: 'invalid', question: 'Why?' },
+  ]) {
+    const result = await callMochi(client, args);
+    assert.equal(result.isError, true);
+  }
+  assert.equal(calls, 0);
+});
+
+for (const [name, response, expected] of [
+  ['expired session', () => new Response('private upstream body', { status: 410 }), /expired/],
+  ['rate limit', () => new Response('private upstream body', { status: 429 }), /Try again later/],
+  ['timeout', () => { throw new DOMException('Timed out', 'TimeoutError'); }, /timed out/],
+  ['mismatched session', () => Response.json({ session_id: exportId, reply: 'private upstream body' }), /could not reply/],
+]) {
+  test(`handles a Mochi ${name} without restarting the assessment`, async t => {
+    const paths = [];
+    const client = await connected(t, unexpectedScore, async url => {
+      paths.push(url.pathname);
+      return response();
+    });
+    const result = await callMochi(client, { session_id: mochiSession, question: 'Why?' });
+    assert.equal(result.isError, true);
+    assert.match(result.content[0].text, expected);
+    assert.doesNotMatch(JSON.stringify(result), /private upstream body/);
+    assert.deepEqual(paths, ['/api/trust-score/v1/chat']);
   });
 }

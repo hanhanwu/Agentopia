@@ -15,7 +15,7 @@ checks and known MCPize guidance defects. Both the root gateway URL and `/mcp`
 passed authenticated discovery. The public listing now explicitly says sign-in
 is required; MCPize's generated “No signup” banner still needs a platform fix.
 
-Both tools assess a public HTTPS MCP endpoint using the hosted Agentopia service.
+The tools use the hosted Agentopia service to assess or discuss public HTTPS MCP endpoints.
 
 - `get_trust_score` returns `{"trust_score": <0–100 or null>}`.
 - `3_dimensional_analysis` shows one text bullet each for Connection, Capability
@@ -26,6 +26,15 @@ Both tools assess a public HTTPS MCP endpoint using the hosted Agentopia service
   increase in overall trust score points, the tool returns it as
   `estimated_overall_gain`. If guidance is unavailable, the tool preserves scores
   and any available guidance and marks affected dimensions with `guidance_status`.
+- `ask_mochi` uses the same chat service as the website to explain displayed
+  scores, discuss evidence coverage, and suggest practical improvements. Start
+  with `{"endpoint":"https://example.com/mcp","question":"What should I improve?"}`.
+  It starts a fresh assessment, registers the endpoint for monthly history and
+  returns the answer as text and as `{"reply": "…", "session_id": "…"}`.
+  For a follow-up, send `{"session_id":"…","question":"Why?"}` to reuse the
+  conversation and saved assessment. Questions can be up to 2,000 characters.
+  The conversation depends on the assessment, which expires after 30 minutes
+  or when evicted. Start again with the endpoint after expiration.
 
 Use `3_dimensional_analysis` by itself for a breakdown, including when troubleshooting
 a failed request. Calling `get_trust_score` separately starts another assessment.
@@ -132,8 +141,10 @@ The server binds to `0.0.0.0` on `$PORT` (default 8080). Only one protocol reque
 runs at a time per instance; concurrent requests receive 429 with Retry-After.
 The adapter returns `X-Request-Id` on MCP POST responses. Its structured logs use
 that ID to correlate adapter, assessment and explanation events. Logs omit request
-arguments, assessed URLs, response bodies and raw error messages.
-Assessment POSTs are never retried. Each tool has a 120-second backend deadline.
+arguments, assessed URLs, Mochi questions and replies, response bodies and raw error messages.
+Assessment POSTs are never retried. Assessments have a 120-second adapter deadline.
+Mochi has a separate 35-second chat deadline for each tool call, including when
+the call first runs an assessment. The hosted gateway and client may impose their own deadlines.
 The dimension analysis polls the website's explanations API using the same
 assessment reference for up to 45 seconds within that deadline. The adapter uses
 `https://agentopia.hanhanwu.com/api/trust-score/v1` and requires no scorer,
@@ -171,8 +182,9 @@ To verify the hosted service using the signed-in CLI account:
 MCP_SMOKE_URL=https://agentopia-trust-score.mcpize.run/mcp node scripts/smoke.mjs --assess --mcpize-auth
 ```
 
-Use `--analysis` to call only the dimension tool. Set `MCP_SMOKE_TARGET` to verify
-a specific endpoint in place of the owned demo.
+Use `--analysis` to call only the dimension tool or `--mochi` to check a Mochi
+question and follow-up. Set `MCP_SMOKE_TARGET` to verify a specific endpoint in
+place of the owned demo.
 
 `listing.json` contains the reviewed marketplace text. After a successful hosted
 smoke check, `node scripts/publish-listing.mjs` saves that text and publishes the
@@ -192,7 +204,7 @@ Suggested listing:
 - Description: **Get an MCP endpoint's Agentopia trust score across Connection,
   Capability and Security, using current protocol observations and available
   retained test evidence.**
-- Tools: `get_trust_score` and `3_dimensional_analysis`
+- Tools: `get_trust_score`, `3_dimensional_analysis` and `ask_mochi`
 - Initial access: free beta with bounded usage; no paid plan is needed to test.
 
 Deploying does not itself establish marketplace visibility. Check the listing
