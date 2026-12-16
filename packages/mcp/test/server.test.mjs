@@ -20,11 +20,25 @@ test('advertises two tools with built-in Mochi follow-ups without collecting', a
   const { tools } = await client.listTools();
   assert.deepEqual(tools.map(tool => tool.name), ['get_trust_score', '3_dimensional_analysis']);
   for (const tool of tools) {
+    assert.match(tool.description, /Wait for their answer before calling this tool/);
     assert.match(tool.description, /call this same tool/);
     assert.match(tool.description, /Show only Mochi’s reply/);
     assert.deepEqual(Object.keys(tool.inputSchema.properties).sort(), ['assessment_id', 'enable_mochi', 'endpoint', 'question', 'session_id']);
     assert.equal(tool.annotations.readOnlyHint, false);
   }
+});
+
+test('both tools ask for a missing endpoint without starting an assessment', async t => {
+  let calls = 0;
+  const client = await connected(t, async () => { calls++; }, async () => { calls++; });
+  for (const name of ['get_trust_score', '3_dimensional_analysis']) {
+    for (const args of [{}, { enable_mochi: true }, { question: 'How can I improve?' }]) {
+      const result = await client.callTool({ name, arguments: args });
+      assert.equal(result.isError, true);
+      assert.deepEqual(result.content, [{ type: 'text', text: 'What is the public HTTPS endpoint of the MCP server you want to assess?' }]);
+    }
+  }
+  assert.equal(calls, 0);
 });
 
 for (const score of [83.8, 0, null]) {

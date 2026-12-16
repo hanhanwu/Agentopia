@@ -18,7 +18,7 @@ const endpoint = z.string().max(2048).url().refine(value => {
 }, 'Use a public HTTPS MCP endpoint without credentials or a fragment.');
 const reference = z.string().min(16).max(128).refine(isOpaqueReference, 'Use the reference returned by the tool.');
 const inputSchema = z.object({
-  endpoint: endpoint.optional().describe('The full public HTTPS MCP endpoint. Required for a new assessment.'),
+  endpoint: endpoint.optional().describe('The full public HTTPS MCP endpoint. Ask the user for it before starting a new assessment if they have not supplied it.'),
   enable_mochi: z.boolean().optional().describe('For an assessment, set true to return a saved assessment reference for Mochi follow-ups.'),
   question: z.string().max(MAX_MESSAGE_LENGTH).trim().min(1).optional().describe('A question for Mochi. Provide one of assessment_id, session_id, or endpoint.'),
   assessment_id: reference.optional().describe('Use the assessment_id returned by this tool for the first Mochi question.'),
@@ -30,6 +30,8 @@ const mochiOutput = {
   session_id: reference.optional().describe('Conversation reference for the next Mochi question.'),
 };
 const assessmentAnnotations = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true };
+const endpointPrompt = 'What is the public HTTPS endpoint of the MCP server you want to assess?';
+const assessmentInstructions = `Before any new assessment, if the user has not supplied the endpoint, ask: “${endpointPrompt}” Wait for their answer before calling this tool. For Mochi follow-ups with a saved assessment or session reference, use that reference without asking for the endpoint again.`;
 const mochiInstructions = 'For an interactive assessment, pass enable_mochi: true to save a reference for follow-ups. For questions directed to Mochi about this result, call this same tool with question and assessment_id on the first turn or session_id on later turns. If no reference is available, use endpoint and question to start a new assessment. Show only Mochi’s reply for a question. Use this tool alone for the request, including on failure.';
 
 type Assessment = (endpoint: string, enableMochi: boolean, signal: AbortSignal) => Promise<CallToolResult>;
@@ -57,6 +59,9 @@ export function createServer(
 
   const route = (tool: Tool, assess: Assessment) => async (args: z.infer<typeof inputSchema>, { signal }: { signal: AbortSignal }): Promise<CallToolResult> => {
     const { endpoint, enable_mochi, question, assessment_id, session_id } = args;
+    if (endpoint === undefined && assessment_id === undefined && session_id === undefined) {
+      return { isError: true, content: [{ type: 'text', text: endpointPrompt }] };
+    }
     if (question !== undefined) {
       const references = [endpoint, assessment_id, session_id].filter(value => value !== undefined);
       if (references.length !== 1 || enable_mochi !== undefined) {
@@ -72,7 +77,7 @@ export function createServer(
 
   server.registerTool('get_trust_score', {
     title: 'Get trust score',
-    description: `Use when the user asks for the overall Agentopia trust score (0–100 or null). For a standalone breakdown, use 3_dimensional_analysis by itself. ${mochiInstructions}`,
+    description: `Use when the user asks for the overall Agentopia trust score (0–100 or null). ${assessmentInstructions} For a standalone breakdown, use 3_dimensional_analysis by itself. ${mochiInstructions}`,
     inputSchema,
     outputSchema: { trust_score: z.number().min(0).max(100).nullable().optional(), ...mochiOutput },
     annotations: assessmentAnnotations,
@@ -98,7 +103,7 @@ export function createServer(
   }));
   server.registerTool('3_dimensional_analysis', {
     title: '3-dimensional analysis',
-    description: `Use by itself for an Agentopia breakdown of Connection, Capability and Security. Present the breakdown as three bullets in that order, with reasons and improvement tips when available. ${mochiInstructions}`,
+    description: `Use by itself for an Agentopia breakdown of Connection, Capability and Security. ${assessmentInstructions} Present the breakdown as three bullets in that order, with reasons and improvement tips when available. ${mochiInstructions}`,
     inputSchema,
     outputSchema: { dimensions: analysisOutput.dimensions.optional(), ...mochiOutput },
     annotations: assessmentAnnotations,
