@@ -2,7 +2,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { Agentopia, AgentopiaError, RateLimitError } from 'agentopia-trust-sdk';
 import { z } from 'zod';
-import { answerWithMochi } from './ask-mochi.js';
+import { answerWithMochi, mochiEndpointKey, mochiReference, parseMochiReference } from './ask-mochi.js';
 import { analysisOutput, analyzeDimensions, formatDimensionAnalysis } from './dimension-analysis.js';
 import { failureDetails, type Diagnostic, type Tool } from './diagnostics.js';
 import { MAX_MESSAGE_LENGTH, isOpaqueReference } from './public-contract/mochi-contract.js';
@@ -16,11 +16,11 @@ const endpoint = z.string().max(2048).url().refine(value => {
   const url = new URL(value);
   return !url.username && !url.password && url.port !== '0';
 }, 'Use a public HTTPS MCP endpoint without credentials or a fragment.');
-const reference = z.string().min(16).max(128).refine(isOpaqueReference, 'Use the reference returned by the tool.');
+const reference = z.string().min(16).max(184).refine(value => Boolean(parseMochiReference(value)), 'Use the reference returned by the tool.');
 const inputSchema = z.object({
   endpoint: endpoint.optional().describe('The full public HTTPS MCP endpoint. Ask the user for it before starting a new assessment if they have not supplied it.'),
-  enable_mochi: z.boolean().optional().describe('Opt in only if asked to save a reference for future Mochi follow-ups. A standard assessment uses only endpoint.'),
-  question: z.string().max(MAX_MESSAGE_LENGTH).trim().min(1).optional().describe('A follow-up the user asked after receiving an assessment. Provide one of assessment_id, session_id, or the original endpoint.'),
+  enable_mochi: z.boolean().optional().describe('Set true for an interactive new assessment to save a reference for later questions. This does not start Mochi chat.'),
+  question: z.string().max(MAX_MESSAGE_LENGTH).trim().min(1).optional().describe('The user’s follow-up about the current endpoint. Prefer the saved assessment_id or session_id, even if the user repeats the same URL.'),
   assessment_id: reference.optional().describe('Use the assessment_id returned by this tool for the first Mochi question.'),
   session_id: reference.optional().describe('Use the session_id returned by Mochi for subsequent questions.'),
 }).strict();
@@ -31,8 +31,9 @@ const mochiOutput = {
 };
 const assessmentAnnotations = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true };
 const endpointPrompt = 'What is the public HTTPS endpoint of the MCP server you want to assess?';
-const assessmentInstructions = `Before a new assessment, if the user has not supplied the endpoint, ask: “${endpointPrompt}” Wait for their answer before calling this tool. For a standard assessment, call with only endpoint, show the result, and wait for the user.`;
-const mochiInstructions = 'Use Mochi only after the user asks a follow-up about the result. Then call this same tool with question and the saved assessment_id or session_id. If neither reference is available, pass the endpoint from the original assessment and question. Show only Mochi’s reply to the follow-up.';
+const assessmentInstructions = `If there is no endpoint for a new assessment, ask: “${endpointPrompt}” Wait for their answer before calling a tool. For a new interactive assessment, send endpoint and enable_mochi: true, with no question. Show the ordinary result and keep assessment_id for follow-ups.`;
+const followUpInstructions = 'After an assessment, use Mochi for every follow-up about that endpoint. Call the tool that produced the assessment with question and its saved assessment_id or latest session_id, even if the user mentions a dimension or repeats the same endpoint. Show only Mochi’s reply. Start a fresh assessment only when the user provides a different endpoint. Use the new endpoint and enable_mochi: true without the old reference or question.';
+const serverInstructions = `${assessmentInstructions}\n\n${followUpInstructions}`;
 
 type Assessment = (endpoint: string, enableMochi: boolean, signal: AbortSignal) => Promise<CallToolResult>;
 
@@ -48,14 +49,14 @@ async function scoreWithReference(endpoint: string, signal: AbortSignal, fetcher
   if (score.subject.endpoint !== endpoint || !isOpaqueReference(payload.export_id)) {
     throw new Error('Missing or mismatched score assessment.');
   }
-  return { trust_score: score.score, assessment_id: payload.export_id };
+  return { trust_score: score.score, assessment_id: mochiReference('get_trust_score', mochiEndpointKey(endpoint), payload.export_id) };
 }
 
 export function createServer(
   client: ScoreClient = new Agentopia({ maxConcurrency: 1, timeoutMs: 120_000 }), fetcher: typeof fetch = fetch,
   diagnostic?: Diagnostic,
 ) {
-  const server = new McpServer({ name: 'agentopia-trust-score', version: '0.1.0' });
+  const server = new McpServer({ name: 'agentopia-trust-score', version: '0.1.0' }, { instructions: serverInstructions });
 
   const route = (tool: Tool, assess: Assessment) => async (args: z.infer<typeof inputSchema>, { signal }: { signal: AbortSignal }): Promise<CallToolResult> => {
     const { endpoint, enable_mochi, question, assessment_id, session_id } = args;
@@ -63,11 +64,29 @@ export function createServer(
       return { isError: true, content: [{ type: 'text', text: endpointPrompt }] };
     }
     if (question !== undefined) {
-      const references = [endpoint, assessment_id, session_id].filter(value => value !== undefined);
-      if (references.length !== 1 || enable_mochi !== undefined) {
-        return { isError: true, content: [{ type: 'text', text: 'For a Mochi question, provide exactly one of assessment_id, session_id, or endpoint. Use enable_mochi only for an assessment.' }] };
+      if ((assessment_id !== undefined && session_id !== undefined) || enable_mochi !== undefined) {
+        return { isError: true, content: [{ type: 'text', text: 'For a Mochi question, use assessment_id or session_id. Use enable_mochi only for a new assessment.' }] };
       }
-      return answerWithMochi({ endpoint: endpoint && new URL(endpoint).href, assessment_id, session_id, question }, signal, fetcher, tool, diagnostic);
+      const rawReference = session_id ?? assessment_id;
+      const saved = rawReference === undefined ? undefined : parseMochiReference(rawReference);
+      const normalized = endpoint === undefined ? undefined : new URL(endpoint).href;
+      const endpointKey = normalized === undefined ? undefined : mochiEndpointKey(normalized);
+      if (normalized !== undefined && saved) {
+        if (saved.endpointKey === undefined) {
+          return { isError: true, content: [{ type: 'text', text: 'Use the saved reference by itself for a follow-up. For a different endpoint, start a new assessment with that URL.' }] };
+        }
+        if (saved.endpointKey !== endpointKey) return assess(normalized, true, signal);
+      }
+      if (saved?.tool && saved.tool !== tool) {
+        return { isError: true, content: [{ type: 'text', text: `Continue this Mochi conversation with ${saved.tool}, which produced the assessment.` }] };
+      }
+      return answerWithMochi({
+        endpoint: saved ? undefined : normalized,
+        endpointKey: saved?.endpointKey ?? endpointKey,
+        assessment_id: assessment_id === undefined ? undefined : saved?.id,
+        session_id: session_id === undefined ? undefined : saved?.id,
+        question,
+      }, signal, fetcher, tool, diagnostic);
     }
     if (!endpoint || assessment_id !== undefined || session_id !== undefined) {
       return { isError: true, content: [{ type: 'text', text: 'Provide an endpoint for an assessment or a question with a Mochi reference.' }] };
@@ -77,7 +96,7 @@ export function createServer(
 
   server.registerTool('get_trust_score', {
     title: 'Get trust score',
-    description: `Use when the user asks for the overall Agentopia trust score only (0–100 or null). For an initial request for dimension scores, reasons, or improvement tips, use 3_dimensional_analysis by itself. ${assessmentInstructions} ${mochiInstructions}`,
+    description: `Use for a new overall trust score (0–100 or null), or any follow-up when get_trust_score produced the result. ${assessmentInstructions} ${followUpInstructions}`,
     inputSchema,
     outputSchema: { trust_score: z.number().min(0).max(100).nullable().optional(), ...mochiOutput },
     annotations: assessmentAnnotations,
@@ -103,7 +122,7 @@ export function createServer(
   }));
   server.registerTool('3_dimensional_analysis', {
     title: '3-dimensional analysis',
-    description: `Use by itself for an Agentopia breakdown of Connection, Capability and Security. Present all three as separate bullets in that order, with reasons and improvement tips under their dimension when available. Do not also call get_trust_score for the same breakdown, including on failure. ${assessmentInstructions} ${mochiInstructions}`,
+    description: `Use for a new breakdown of Connection, Capability and Security, or any follow-up when 3_dimensional_analysis produced the result. For a new breakdown, present all three as separate bullets in that order, with reasons and improvement tips when available. ${assessmentInstructions} ${followUpInstructions}`,
     inputSchema,
     outputSchema: { dimensions: analysisOutput.dimensions.optional(), ...mochiOutput },
     annotations: assessmentAnnotations,
@@ -111,8 +130,9 @@ export function createServer(
     const tool = '3_dimensional_analysis';
     diagnostic?.('tool_started', { tool });
     try {
-      const { assessmentId, dimensions } = await analyzeDimensions(new URL(endpoint).href, signal, fetcher, diagnostic);
-      const structuredContent = enableMochi ? { dimensions, assessment_id: assessmentId } : { dimensions };
+      const normalized = new URL(endpoint).href;
+      const { assessmentId, dimensions } = await analyzeDimensions(normalized, signal, fetcher, diagnostic);
+      const structuredContent = enableMochi ? { dimensions, assessment_id: mochiReference(tool, mochiEndpointKey(normalized), assessmentId) } : { dimensions };
       diagnostic?.('tool_completed', { tool });
       return { content: [{ type: 'text', text: formatDimensionAnalysis(structuredContent) }], structuredContent };
     } catch (error) {

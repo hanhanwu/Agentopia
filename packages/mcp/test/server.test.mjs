@@ -19,11 +19,12 @@ test('advertises two tools with built-in Mochi follow-ups without collecting', a
   const client = await connected(t, () => { throw new Error('Discovery must not assess'); });
   const { tools } = await client.listTools();
   assert.deepEqual(tools.map(tool => tool.name), ['get_trust_score', '3_dimensional_analysis']);
+  assert.match(client.getInstructions(), /Start a fresh assessment only when the user provides a different endpoint/);
   for (const tool of tools) {
-    assert.match(tool.description, /Wait for their answer before calling this tool/);
-    assert.match(tool.description, /For a standard assessment, call with only endpoint/);
-    assert.match(tool.description, /Use Mochi only after the user asks a follow-up/);
-    assert.match(tool.description, /call this same tool/);
+    assert.match(tool.description, /Wait for their answer before calling a tool/);
+    assert.match(tool.description, /send endpoint and enable_mochi: true, with no question/);
+    assert.match(tool.description, /use Mochi for every follow-up about that endpoint/);
+    assert.match(tool.description, /Call the tool that produced the assessment/);
     assert.match(tool.description, /Show only Mochi’s reply/);
     assert.deepEqual(Object.keys(tool.inputSchema.properties).sort(), ['assessment_id', 'enable_mochi', 'endpoint', 'question', 'session_id']);
     assert.equal(tool.annotations.readOnlyHint, false);
@@ -246,9 +247,10 @@ for (const [tool, assessmentPath] of [
   ['get_trust_score', '/api/trust-score/v1/scores'],
   ['3_dimensional_analysis', '/api/trust-score/v1'],
 ]) {
-  test(`${tool} answers Mochi questions from its saved assessment without reassessing`, async t => {
+  test(`${tool} keeps Mochi on the original assessment until the endpoint changes`, async t => {
     const requests = [];
     const dim = { score: 0, dynamic_status: 'unavailable' };
+    const differentEndpoint = 'https://another.example/mcp';
     const client = await connected(t, unexpectedScore, async (url, init) => {
       assert.equal(url.origin, 'https://agentopia.hanhanwu.com');
       assert.equal(init.method, 'POST');
@@ -257,29 +259,48 @@ for (const [tool, assessmentPath] of [
       const body = JSON.parse(init.body);
       requests.push([url.pathname, body]);
       if (url.pathname === '/api/trust-score/v1/scores') return Response.json({
-        schema_version: '3.0', scoring_version: '2.3', subject: { endpoint: target }, assessed_at: '2026-12-15T00:00:00.000Z',
+        schema_version: '3.0', scoring_version: '2.3', subject: { endpoint: body.identifier }, assessed_at: '2026-12-15T00:00:00.000Z',
         dynamic_evidence_source: 'retained', mode: 'static', score: 0,
         dimensions: { connection: dim, interaction: dim, security: dim }, export_id: exportId,
       });
-      if (url.pathname !== chatPath) return Response.json(report('complete'));
+      if (url.pathname !== chatPath) {
+        const data = report('complete');
+        data.report.subject.endpoint = body.identifier;
+        return Response.json(data);
+      }
       return Response.json({ session_id: mochiSession, reply: body.message ? `About: ${body.message}` : 'Greeting', internal: 'private' });
     });
     const assessment = await callMochi(client, { endpoint: target, enable_mochi: true }, tool);
-    assert.equal(assessment.structuredContent.assessment_id, exportId);
+    const assessmentId = assessment.structuredContent.assessment_id;
+    assert.ok(assessmentId.startsWith(`${tool}.`));
     assert.doesNotMatch(assessment.content[0].text, new RegExp(exportId));
     if (tool === 'get_trust_score') assert.equal(assessment.structuredContent.trust_score, 0);
-    const first = await callMochi(client, { assessment_id: exportId, question: '  What is my trust score?  ' }, tool);
-    const next = await callMochi(client, { session_id: first.structuredContent.session_id, question: 'What should I improve?' }, tool);
+    const otherTool = tool === 'get_trust_score' ? '3_dimensional_analysis' : 'get_trust_score';
+    const misplaced = await callMochi(client, { assessment_id: assessmentId, question: 'How did Capability do?' }, otherTool);
+    assert.equal(misplaced.isError, true);
+    assert.ok(misplaced.content[0].text.includes(tool));
+    const first = await callMochi(client, { assessment_id: assessmentId, question: '  How did Capability do?  ' }, tool);
+    const sessionId = first.structuredContent.session_id;
+    const misplacedSession = await callMochi(client, { session_id: sessionId, question: 'Why?' }, otherTool);
+    assert.equal(misplacedSession.isError, true);
+    assert.ok(misplacedSession.content[0].text.includes(tool));
+    const next = await callMochi(client, { endpoint: target, session_id: sessionId, question: 'What should I improve?' }, tool);
+    const changed = await callMochi(client, { endpoint: differentEndpoint, session_id: sessionId, question: 'How about this endpoint?' }, tool);
+    assert.equal(changed.structuredContent.reply, undefined);
+    assert.notEqual(changed.structuredContent.assessment_id, assessmentId);
+    const assessmentBody = identifier => ({ type: 'mcp', identifier, ...(tool === 'get_trust_score'
+      ? { retain_for_mochi: true } : { defer_explanations: true }) });
     assert.deepEqual(requests, [
-      [assessmentPath, { type: 'mcp', identifier: target, ...(tool === 'get_trust_score'
-        ? { retain_for_mochi: true } : { defer_explanations: true }) }],
+      [assessmentPath, assessmentBody(target)],
       [chatPath, { export_id: exportId }],
-      [chatPath, { session_id: mochiSession, message: 'What is my trust score?' }],
+      [chatPath, { session_id: mochiSession, message: 'How did Capability do?' }],
       [chatPath, { session_id: mochiSession, message: 'What should I improve?' }],
+      [assessmentPath, assessmentBody(differentEndpoint)],
     ]);
-    for (const [result, message] of [[first, 'What is my trust score?'], [next, 'What should I improve?']]) {
+    assert.ok(sessionId.startsWith(`${tool}.`));
+    for (const [result, message] of [[first, 'How did Capability do?'], [next, 'What should I improve?']]) {
       const reply = `About: ${message}`;
-      assert.deepEqual(result.structuredContent, { session_id: mochiSession, reply });
+      assert.deepEqual(result.structuredContent, { session_id: sessionId, reply });
       assert.deepEqual(result.content, [{ type: 'text', text: reply }]);
     }
   });
@@ -302,7 +323,8 @@ test('a regular score skips Mochi until a follow-up without a saved reference', 
   assert.deepEqual(requests, []);
   const result = await callMochi(client, { endpoint: target, question: 'What can I improve?' });
   assert.equal(scoreCalls, 1);
-  assert.deepEqual(result.structuredContent, { session_id: mochiSession, reply: 'Mochi’s answer.' });
+  assert.equal(result.structuredContent.reply, 'Mochi’s answer.');
+  assert.ok(result.structuredContent.session_id.startsWith('get_trust_score.'));
   assert.deepEqual(requests, [
     ['/api/trust-score/v1', { type: 'mcp', identifier: target, defer_explanations: true }],
     [chatPath, { export_id: exportId }],

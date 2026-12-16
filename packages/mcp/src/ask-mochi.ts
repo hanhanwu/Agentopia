@@ -1,9 +1,26 @@
+import { createHash } from 'node:crypto';
 import { AgentopiaError, RateLimitError } from 'agentopia-trust-sdk';
 import { failureDetails, type Diagnostic, type Tool } from './diagnostics.js';
 import { TRUST_API } from './public-contract/trust-contract.js';
-import { parseChatRequest, parseChatResponse, type ChatRequest } from './public-contract/mochi-contract.js';
+import { isOpaqueReference, parseChatRequest, parseChatResponse, type ChatRequest } from './public-contract/mochi-contract.js';
 import { fetchTrustReport } from './public-contract/trust-score.js';
 import { websiteTransport } from './website-transport.js';
+
+export function mochiEndpointKey(endpoint: string): string {
+  return createHash('sha256').update(endpoint).digest('hex').slice(0, 32);
+}
+
+export function mochiReference(tool: Tool, endpointKey: string, id: string): string {
+  return `${tool}.${endpointKey}.${id}`;
+}
+
+export function parseMochiReference(value: string): { id: string; tool?: Tool; endpointKey?: string } | undefined {
+  const [tool, endpointKey, id, extra] = value.split('.');
+  if (endpointKey === undefined) return isOpaqueReference(value) ? { id: value } : undefined;
+  if ((tool === 'get_trust_score' || tool === '3_dimensional_analysis') && /^[a-f0-9]{32}$/u.test(endpointKey)
+      && isOpaqueReference(id) && extra === undefined) return { id, tool, endpointKey };
+  return undefined;
+}
 
 async function requestMochi(body: ChatRequest, signal: AbortSignal, transport: typeof fetch) {
   signal.throwIfAborted();
@@ -15,8 +32,8 @@ async function requestMochi(body: ChatRequest, signal: AbortSignal, transport: t
 }
 
 export async function answerWithMochi(
-  { endpoint, assessment_id, session_id, question }: {
-    endpoint?: string; assessment_id?: string; session_id?: string; question: string;
+  { endpoint, endpointKey, assessment_id, session_id, question }: {
+    endpoint?: string; endpointKey?: string; assessment_id?: string; session_id?: string; question: string;
   }, signal: AbortSignal, fetcher: typeof fetch, tool: Tool, diagnostic?: Diagnostic,
 ) {
   const transport = websiteTransport(fetcher);
@@ -46,7 +63,8 @@ export async function answerWithMochi(
     requestSignal.throwIfAborted();
     if (result.session_id !== session) throw new Error('Mismatched conversation.');
     diagnostic?.('tool_completed', { tool });
-    return { content: [{ type: 'text' as const, text: result.reply }], structuredContent: result };
+    const sessionId = endpointKey ? mochiReference(tool, endpointKey, result.session_id) : result.session_id;
+    return { content: [{ type: 'text' as const, text: result.reply }], structuredContent: { reply: result.reply, session_id: sessionId } };
   } catch (error) {
     const failure = failureDetails(error, requestSignal);
     diagnostic?.('tool_failed', { tool, phase, ...failure });
