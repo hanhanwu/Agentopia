@@ -22,8 +22,16 @@ export function createServer(
   const server = new McpServer({ name: 'agentopia-trust-score', version: '0.1.0' });
   server.registerTool('get_trust_score', {
     title: 'Get trust score',
-    description: 'Use when the user asks for the overall Agentopia trust score only (0–100 or null). For dimension scores, reasons or improvement tips, use 3_dimensional_analysis by itself. This starts a new assessment of the public HTTPS endpoint.',
-    inputSchema: endpointInput,
+    description: [
+      'Use for the overall Agentopia trust score only (0–100 or null).',
+      'If the user has not supplied a clear target, ask for their full public HTTPS MCP endpoint and wait for their reply before calling this tool.',
+      'Never guess the endpoint or substitute a default or demo URL. Use an explicitly supplied valid endpoint without asking again.',
+      'If trust_score is null, say the score is unavailable. Do not speculate about the cause or suggest another analysis.',
+      'For dimension scores, reasons or improvement tips, use 3_dimensional_analysis by itself. This starts a new assessment of the public HTTPS endpoint.',
+    ].join(' '),
+    inputSchema: {
+      endpoint: endpointInput.endpoint.describe('The full public HTTPS MCP endpoint supplied by the user, including its path. Ask the user if missing.'),
+    },
     outputSchema: { trust_score: z.number().min(0).max(100).nullable() },
     annotations: assessmentAnnotations,
   }, async ({ endpoint }, extra) => {

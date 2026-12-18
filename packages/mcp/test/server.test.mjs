@@ -19,6 +19,10 @@ test('initializes and advertises both tools without collecting', async t => {
   const client = await connected(t, () => { throw new Error('Discovery must not assess'); });
   const { tools } = await client.listTools();
   assert.deepEqual(tools.map(tool => tool.name), ['get_trust_score', '3_dimensional_analysis']);
+  assert.match(tools[0].description, /ask for their full public HTTPS MCP endpoint.*wait for their reply before calling/);
+  assert.match(tools[0].description, /Never guess the endpoint or substitute a default or demo URL/);
+  assert.match(tools[0].description, /null.*unavailable.*Do not speculate/);
+  assert.match(tools[0].inputSchema.properties.endpoint.description, /supplied by the user/);
   assert.match(tools[0].description, /use 3_dimensional_analysis by itself/);
   assert.match(tools[1].description, /Do not also call get_trust_score/);
   for (const tool of tools) {
@@ -48,6 +52,8 @@ test('rejects invalid endpoint inputs before calling the backend', async t => {
   let calls = 0;
   const client = await connected(t, async () => { calls++; }, async () => { calls++; });
   for (const name of ['get_trust_score', '3_dimensional_analysis']) {
+    const missing = await client.callTool({ name, arguments: {} });
+    assert.equal(missing.isError, true);
     for (const endpoint of ['http://example.com/mcp', 'https://user:secret@example.com/mcp', 'https://example.com/mcp#fragment', 'invalid']) {
       const result = await client.callTool({ name, arguments: { endpoint } });
       assert.equal(result.isError, true);
